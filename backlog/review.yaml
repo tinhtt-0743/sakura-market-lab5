@@ -1,0 +1,475 @@
+E01-S02-T04:
+  skill: S4×C3=8
+  rules:
+  - R1 SWP 8+
+  final_scope: 4
+  final_complexity: 3
+  reason: 'Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.'
+E01-S02-T06:
+  skill: S3×C2=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 3
+  final_complexity: 2
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E01-S04-T03:
+  skill: S3×C3=5
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E01-S05-T03:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 2
+  final_complexity: 2
+  reason: 'Nâng S1→S2: ngoài paging range() còn phải chống CSV injection (csvCell) và test với >1000 dòng — không phải 1 hàm 2h.'
+E01-S06-T02:
+  skill: S2×C3=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E01-S07-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E01-S07-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E01-S07-T03:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E02-S02-T03:
+  skill: S1×C4=3
+  rules:
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ C4: spec còn mở (C-xx chưa trả lời) hoặc có version/đảo bút toán — rủi ro làm lại là thật.'
+E04-S04-T03:
+  skill: S1×C4=3
+  rules:
+  - R3 C4
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Hạ C4→C3: chỉ xin khách xác nhận bảng trạng thái mình đã đề xuất, không phải thiết kế lại.'
+E05-S02-T01:
+  skill: S1×C1=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 1
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E06-S01-T06:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 2
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E06-S01-T07:
+  skill: S1×C4=3
+  rules:
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ C4: spec còn mở (C-xx chưa trả lời) hoặc có version/đảo bút toán — rủi ro làm lại là thật.'
+E06-S01-T08:
+  skill: S3×C3=5
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E06-S02-T01:
+  skill: S2×C3=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E06-S02-T02:
+  skill: S2×C3=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E06-S04-T02:
+  skill: S2×C1=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 2
+  final_complexity: 1
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E08-S02-T02:
+  skill: S3×C4=8
+  rules:
+  - R1 SWP 8+
+  - R3 C4
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Tách: bản gốc S3×C4=8 gộp 4 việc (取消行・差額行・ロット数量・与信). Giữ phần bút toán ở đây (5), phần số lượng + 与信 sang E08-S02-T07 (S2×C3=3).'
+E08-S02-T04:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 2
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E08-S02-T05:
+  skill: S3×C3=5
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E08-S05-T01:
+  skill: S2×C3=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E10-S01-T02:
+  skill: S2×C3=3
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'
+E11-S01-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S01-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S01-T03:
+  skill: S1×C3=2
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S02-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S02-T02:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 2
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E11-S02-T03:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S03-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S03-T02:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S03-T03:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 2
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E11-S03-T04:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S04-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S05-T01:
+  skill: S1×C4=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S05-T02:
+  skill: S1×C3=2
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S05-T03:
+  skill: S1×C3=2
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S05-T04:
+  skill: S1×C4=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S05-T05:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S06-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S06-T02:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S06-T03:
+  skill: S1×C4=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S06-T04:
+  skill: S1×C4=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S06-T05:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S07-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S07-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S07-T03:
+  skill: S3×C3=5
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S07-T04:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S07-T05:
+  skill: S1×C2=1
+  rules:
+  - R5 BE SWP 1
+  final_scope: 1
+  final_complexity: 2
+  reason: 'Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.'
+E11-S07-T06:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S08-T01:
+  skill: S1×C3=2
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S08-T02:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S08-T03:
+  skill: S3×C4=8
+  rules:
+  - R1 SWP 8+
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 3
+  final_complexity: 4
+  reason: 'Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.'
+E11-S08-T04:
+  skill: S1×C4=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 1
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S08-T05:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S08-T06:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S09-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S10-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S10-T02:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  - R4 bất thường theo loại
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S11-T01:
+  skill: S2×C3=3
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 2
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S11-T02:
+  skill: S2×C4=5
+  rules:
+  - R2 完納奨励金 C≥3
+  - R3 C4
+  final_scope: 2
+  final_complexity: 4
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E11-S11-T03:
+  skill: S1×C3=2
+  rules:
+  - R2 完納奨励金 C≥3
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).'
+E13-S01-T02:
+  skill: S1×C4=3
+  rules:
+  - R3 C4
+  final_scope: 1
+  final_complexity: 3
+  reason: 'Hạ C4→C3: C-19 (Supabase Pro) đã có hướng trong ADR-013, chỉ còn xác nhận quy định cloud.'
+E13-S02-T01:
+  skill: S4×C3=8
+  rules:
+  - R1 SWP 8+
+  final_scope: 4
+  final_complexity: 3
+  reason: 'Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.'
+E13-S03-T01:
+  skill: S4×C3=8
+  rules:
+  - R1 SWP 8+
+  - R4 bất thường theo loại
+  final_scope: 4
+  final_complexity: 3
+  reason: 'Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.'
+E13-S03-T02:
+  skill: S3×C3=5
+  rules:
+  - R4 bất thường theo loại
+  final_scope: 3
+  final_complexity: 3
+  reason: 'Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.'

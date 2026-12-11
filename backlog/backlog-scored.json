@@ -1,0 +1,5793 @@
+{
+ "milestones": [
+  {
+   "key": "M1",
+   "title": "R1 取引コア",
+   "description": "基盤（DB 移行・RLS・共通 UI）、認証・アカウント、業務日、参加者・資格、ロット、相対取引・せり、引渡し。1 日の取引業務が回る状態。"
+  },
+  {
+   "key": "M2",
+   "title": "R2 締め・訂正・監査",
+   "description": "訂正（追記型・一段承認）、日次照合・業務日ロック・ロック解除、監査ログ。日次の締めと事後修正が回る状態。"
+  },
+  {
+   "key": "M3",
+   "title": "R3 精算・完納奨励金",
+   "description": "支払実績・精算明細、完納奨励金（規程版管理・月次計算・確定・差分行）。月次の精算業務が回る状態。"
+  },
+  {
+   "key": "M4",
+   "title": "R4 本番移行",
+   "description": "本番環境構築、試作データの本番移行、総合テスト・運用手順。go-live。"
+  }
+ ],
+ "epics": [
+  {
+   "key": "E01",
+   "title": "[Epic] 基盤（DB 移行・共通ヘルパ・RLS・共通 UI）",
+   "milestone": "M1",
+   "body": "全機能が乗る土台。MARKET_DB_CHANGES §6 の移行手順（0006 以降）、共通 DB ヘルパ・採番・ガード、ADR-011 の RLS、共通 API 規約・CSV 基盤、共通レイアウト（ロール別メニュー・記録先業務日）、精算分の共通関数、CI/DB テスト環境を整える。",
+   "spec": [
+    "MARKET_DB_CHANGES.md",
+    "common-spec.md",
+    "error-codes.md",
+    "api-list.md",
+    "ADR-002",
+    "ADR-009",
+    "ADR-011",
+    "architecture.md"
+   ],
+   "stories": [
+    {
+     "key": "E01-S01",
+     "title": "[Story] 開発基盤（ステージング・CI・DB テストハーネス）",
+     "body": "試作リポジトリを本番開発用に引き継ぎ、ステージング環境と CI を用意する。\n受入条件：\n- PR ごとに lint・typecheck・test:db が自動実行される\n- ステージングの Supabase に 0001〜0005 が適用済みで、以後の migration を流せる",
+     "spec": [
+      "architecture.md",
+      "ADR-001"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S01-T01",
+       "tracker": "devtask",
+       "team": "infrastructure",
+       "title": "[Dev Task] CI パイプライン（lint・typecheck・test:db）構築",
+       "role": "INFRA",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 1,
+       "why": "GitHub Actions に既存 npm scripts を載せるだけ",
+       "depends_on": [],
+       "spec": [
+        "architecture.md",
+        "prototype/package.json"
+       ],
+       "body": "試作の `lint`・`typecheck`・`test:db` を PR 時に実行するワークフローを作る。\n完了条件：PR で 3 ジョブが走り、失敗時にマージできない。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 2,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E01-S01-T02",
+       "tracker": "devtask",
+       "team": "infrastructure",
+       "title": "[Dev Task] ステージング環境（Supabase・Vercel Preview）構築",
+       "role": "INFRA",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 2,
+       "why": "環境変数・キー管理と migration 適用手順の整備",
+       "depends_on": [],
+       "spec": [
+        "architecture.md",
+        "ADR-001",
+        "PREMISE G-4"
+       ],
+       "body": "ステージング用 Supabase プロジェクト（東京）と Vercel Preview を作り、0001〜0005・seed を適用する。\n完了条件：Preview URL からログインでき、migration を CLI で追加適用できる。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E01-S01-T03",
+       "tracker": "devtask",
+       "team": "infrastructure",
+       "title": "[Dev Task] DB テストハーネスを 0006 以降の migration に追従",
+       "role": "INFRA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "試作の pglite スクリプト流用。migration 読込順と拡張機能差分の吸収",
+       "depends_on": [
+        "E01-S01-T01"
+       ],
+       "spec": [
+        "prototype/scripts/test-db-rules-with-pglite.mjs"
+       ],
+       "body": "試作の `test-db-rules-with-pglite.mjs`（41 テスト）を、migration ディレクトリの全ファイルを順に適用する形に改修する。\n完了条件：新しい migration を追加すると自動でテスト対象になり、既存 41 テストが緑。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 5,
+     "hours": 10
+    },
+    {
+     "key": "E01-S02",
+     "title": "[Story] DB 移行（MARKET_DB_CHANGES §6.1 手順 1〜8・§6.2 共通バックフィル）",
+     "body": "試作 0001〜0005 の上に 0006 以降を 1 ファイル 1 トランザクションで適用し、目標モデルにする（奨励金固有の移行は E11）。\n受入条件：\n- §6.1 の順序どおりに適用でき、ステージングの試作データで失敗しない\n- バックフィル後に NOT NULL・CHECK・FK が付与されている\n- 移行前後で取引件数・金額合計・ロット数量が一致する",
+     "spec": [
+      "MARKET_DB_CHANGES.md",
+      "MARKET_DB.md"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 既定権限の剥奪と新表（親）作成（§6.1 手順 1・2）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "DDL 中心。shippers・market_calendar・daily_counters・incentive_periods の 4 表",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-08",
+        "D-15",
+        "D-31"
+       ],
+       "body": "`alter default privileges … revoke execute` を先頭で実行し、親表 4 つを作成する。\n完了条件：migration が単独トランザクションで適用・再適用エラーなし。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S02-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 新表（子）作成（§6.1 手順 3）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "7 表の DDL と FK。result_id は uuid（D-15）",
+       "depends_on": [
+        "E01-S02-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-01",
+        "D-02",
+        "D-03",
+        "D-05",
+        "D-15",
+        "D-26"
+       ],
+       "body": "role_change_history・participant_status_history・business_day_unlock_requests・daily_reconciliation_snapshots・incentive_rule_tiers・incentive_result_lines・incentive_delta_causes を作成。\n完了条件：§4 目標 ER の FK がすべて張られている。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S02-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 列追加・改名（§6.1 手順 4）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "複数表の列追加。改名 daily_limit→credit_limit、billed→billed_total を含む",
+       "depends_on": [
+        "E01-S02-T02"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-01",
+        "D-03",
+        "D-08",
+        "D-12",
+        "D-14",
+        "D-17",
+        "D-18",
+        "D-21",
+        "D-22",
+        "D-23",
+        "D-24",
+        "D-25",
+        "D-27"
+       ],
+       "body": "NULL 可または既定値付きで列を追加し、2 列を改名する。\n完了条件：試作の画面・RPC が改名後の列名で壊れる箇所を一覧化し、該当タスクへ連絡済み。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S02-T04",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 共通バックフィル（§6.2-1・4・5・6・荷主）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 4,
+       "complexity": 3,
+       "why": "既存データ変換。採番カウンタ初期化と荷主の暫定登録は値の正しさが重要",
+       "depends_on": [
+        "E01-S02-T03"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-08",
+        "D-12",
+        "D-22",
+        "D-23",
+        "D-31"
+       ],
+       "body": "tax_rate=0.08、deliveries.business_day/kind、credit_limit 引継ぎ、daily_counters の最大番号初期化、lots.shipper→shippers（provisional）を実装。\n完了条件：検証 SQL で全行が埋まり、既存コードの次番号が重複しない。",
+       "swp_skill": 8,
+       "swp": 8,
+       "final_scope": 4,
+       "final_complexity": 3,
+       "review_reason": "Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.",
+       "hours": 16
+      },
+      {
+       "key": "E01-S02-T05",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 制約付与（§6.1 手順 6、奨励金以外）と索引追加（手順 8・D-20）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "自動命名 CHECK の実名確認と drop→再作成が必要",
+       "depends_on": [
+        "E01-S02-T04"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-03",
+        "D-18",
+        "D-20",
+        "D-21",
+        "D-23"
+       ],
+       "body": "participants.status 4 値・valid_to、corrections.status（returned 追加）、deliveries.qty <> 0、profiles.account_type 等の NOT NULL・CHECK・FK を付与し、D-20 の索引（audit_logs パーティションは E12）を追加。\n完了条件：試作データで制約違反 0 件、違反データ投入テストが失敗、対象クエリが索引を使う。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E01-S02-T06",
+       "tracker": "testdesign",
+       "title": "[Test Design] DB 移行リハーサル手順と検証 SQL",
+       "role": "QA",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "移行前後比較の観点を網羅",
+       "depends_on": [
+        "E01-S02-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "MARKET_DB.md"
+       ],
+       "body": "試作データのダンプに 0006 以降を適用する手順書と、件数・金額合計・採番・FK 整合の検証 SQL を作る。\n完了条件：手順と期待値がレビュー済みで、ステージングで 1 回通しで実施できる。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      }
+     ],
+     "swp": 25,
+     "hours": 50
+    },
+    {
+     "key": "E01-S03",
+     "title": "[Story] 共通 DB ヘルパ・採番・ガード・トリガー（§6.1 手順 9・11・13・14）",
+     "body": "全 RPC が使う権限判定・業務日判定・採番・不変トリガーを目標設計に置き換える。\n受入条件：\n- 外部アカウントは aal2 未満で M_AUTH_06\n- market_today() が 02:00 境界\n- 同一業務日の採番が並行実行でも重複しない\n- trades・audit_logs・payments の UPDATE/DELETE が例外になる",
+     "spec": [
+      "MARKET_DB_CHANGES.md",
+      "AUTH_FUNCTIONS.md",
+      "HOME_FUNCTIONS.md",
+      "REC_FUNCTIONS.md",
+      "AUD_FUNCTIONS.md"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S03-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] require_role（aal2）・is_staff・my_participant_id・has_any_role",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "セキュリティ境界。AAL 判定をロール判定より先に行う順序が重要",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-35",
+        "ADR-011",
+        "ADR-013",
+        "AUTH_FUNCTIONS.md"
+       ],
+       "body": "D-35 に従いヘルパ 4 関数を作成・置換（SECURITY DEFINER・search_path 固定）。\n完了条件：外部 aal1 → M_AUTH_06、職員ロール不足 → M_AUTH_02 を DB テストで確認。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S03-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] market_today（02:00 境界）・current_open_day・assert_day_open（unlocked 対応）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "業務日境界と unlocked の書込み可否。全記録系 RPC の前提",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-02",
+        "D-16",
+        "HOME_FUNCTIONS.md",
+        "REC_FUNCTIONS.md",
+        "SCR-004"
+       ],
+       "body": "market_today を JST−2h に変更、assert_day_open は open/unlocked を可、current_open_day は最新 open を返す。画面側 marketToday() も同じ境界に修正。\n完了条件：01:59/02:00 の境界テストが緑。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S03-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] daily_counters による業務日別採番（D-31）と旧シーケンス廃止",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "on conflict での直列化と上限超過 M_SYS_04",
+       "depends_on": [
+        "E01-S02-T04"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-31",
+        "LOT_INTAKE_DETAIL",
+        "TRD_CONFIRM_DETAIL"
+       ],
+       "body": "ロット L-YYMMDD-nnnn・取引 T-YYMMDD-nnnnn の採番関数を作り、全参照置換後に lot_seq・trade_seq を drop。\n完了条件：並行 2 セッションで重複なし、上限超過で M_SYS_04。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S03-T04",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 不変トリガー（trades・audit_logs・payments）と新表の audit_row 付与",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 2,
+       "why": "トリガー定義のみ。対象表は D-29（計算結果表は対象外）",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-19",
+        "D-29",
+        "ADR-003",
+        "ADR-009",
+        "AUD_FUNCTIONS.md"
+       ],
+       "body": "BEFORE UPDATE/DELETE 例外トリガーと、role_change_history・participant_status_history・business_day_unlock_requests・incentive_rule_tiers・incentive_periods への audit_row を付与。\n完了条件：対象表の UPDATE が例外、監査ログに before/after が残る。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E01-S03-T05",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 関数の grant/revoke・search_path 一括設定（§6.3）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "全関数の権限表を機械的に適用。旧シグネチャ drop 漏れ（PGRST203）に注意",
+       "depends_on": [
+        "E01-S03-T01",
+        "E01-S03-T02",
+        "E01-S03-T03"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md"
+       ],
+       "body": "§6.3 表に従い全関数の EXECUTE を設定し、内部関数（qualification_error・buyer_outstanding 等）は authenticated から剥奪。\n完了条件：pg_proc の権限が表と一致することを検査 SQL で確認。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S03-T06",
+       "tracker": "testdesign",
+       "title": "[Test Design] 共通ヘルパ・採番・ガードの DB テスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "境界時刻・並行・AAL の組合せ",
+       "depends_on": [
+        "E01-S03-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "AUTH_FUNCTIONS.md",
+        "HOME_FUNCTIONS.md"
+       ],
+       "body": "02:00 境界、unlocked 日の書込み可否、採番並行・上限、AAL×ロール、不変トリガーのテストケースを pglite 形式で設計。\n完了条件：ケース一覧と期待値がレビュー済み。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 17,
+     "hours": 34
+    },
+    {
+     "key": "E01-S04",
+     "title": "[Story] RLS 参照ポリシー（ADR-011・MARKET_DB_CHANGES §3）",
+     "body": "業務表の `using (true)` を廃止し、ロール別・外部アカウントは自社分のみの SELECT ポリシーにする。\n受入条件：\n- §3 の表どおりに各ロールが参照できる／できない\n- 外部アカウントは aal2 かつ自社行のみ、lots・corrections は 0 件\n- v_daily_reconciliation は security_invoker で呼出者の RLS が効く",
+     "spec": [
+      "MARKET_DB_CHANGES.md",
+      "ADR-011",
+      "common-spec.md"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S04-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 職員ロール別 SELECT ポリシー（§3 の職員列）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "16 表×9 ロールの述語。漏れると情報漏えい",
+       "depends_on": [
+        "E01-S03-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "ADR-011"
+       ],
+       "body": "業務表の using(true) を drop し、§3 の職員ロール列どおりのポリシーを作成。新表は enable RLS。\n完了条件：ロール別の参照可否が §3 と一致。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E01-S04-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 外部アカウント自社分ポリシー（aal2 条件付き）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "my_participant_id と aal2 の組合せ、奨励金は finalized の期のみ",
+       "depends_on": [
+        "E01-S04-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "ADR-011",
+        "D-35"
+       ],
+       "body": "participants・trades・deliveries・payments・incentive_results/lines に自社分ポリシーを追加（aal2 必須）。\n完了条件：他社行・未確定期・aal1 セッションで 0 件。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E01-S04-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] RLS マトリクステスト設計（§3 全表×10 列）",
+       "role": "QA",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "表×ロールの網羅と外部 aal1/aal2 の差",
+       "depends_on": [
+        "E01-S04-T01"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "ADR-011"
+       ],
+       "body": "§3 の各セルを 1 ケースとし、期待件数（全件／自社／0 件）を定義する。\n完了条件：全セルにケースがあり、pglite で自動実行できる形式。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 10
+      }
+     ],
+     "swp": 15,
+     "hours": 30
+    },
+    {
+     "key": "E01-S05",
+     "title": "[Story] 共通 API 規約・メッセージ・CSV 出力基盤",
+     "body": "Route Handler の応答を common-spec §3.1 に統一し、メッセージ辞書と CSV ストリーム出力の共通部品を用意する。\n受入条件：\n- 業務エラー 400・ロール不足 403・想定外 500 M_SYS_03、本文に code\n- 画面メッセージ末尾に M_xxx を併記（C-10）\n- CSV は 1,000 行ずつ range 取得でストリーム出力、文字列列は ' 付与",
+     "spec": [
+      "common-spec.md",
+      "error-codes.md",
+      "api-list.md",
+      "D-33",
+      "TRD_EXPORT_CSV_DETAIL"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S05-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] Route Handler 共通ヘルパ改修（{error, code}・403/500 振分け）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 2,
+       "why": "試作 api-route-helpers.ts を拡張。RPC 例外メッセージから M_xxx を抽出",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "common-spec.md §3.1",
+        "error-codes.md",
+        "prototype/src/lib/api-route-helpers.ts"
+       ],
+       "body": "callRpc を `{ok, ...}`／`{error, code}` 形式に変更し、M_AUTH_02→403、P0001 以外→500 M_SYS_03（ログに SQLSTATE）。\n完了条件：全既存 Route が新ヘルパで動作し、SQL 文言が画面に出ない。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E01-S05-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] メッセージ辞書と表示部品（コード併記）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 1,
+       "why": "error-codes の文言を定数化して表示",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "error-codes.md",
+        "C-10"
+       ],
+       "body": "error-codes.md の全 M_xxx を辞書化し、成功＝緑・エラー＝赤のメッセージ領域部品にコードを小さく併記。\n完了条件：辞書と error-codes.md の差分 0。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E01-S05-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] CSV ストリーム出力ユーティリティ（range ページング・インジェクション対策）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 2,
+       "why": "PostgREST max_rows=1000 の回避と csvCell のエスケープ",
+       "depends_on": [
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "D-33",
+        "TRD_EXPORT_CSV_DETAIL",
+        "TRD_FUNCTIONS.md §2.6"
+       ],
+       "body": "`.range()` で 1,000 行ずつ取得し ReadableStream で返す共通関数と csvCell（= + - @ 始まりに ' 付与）を実装。\n完了条件：3,500 行で欠落なし、危険文字列がエスケープされる単体テストが緑。",
+       "swp_skill": 1,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "Nâng S1→S2: ngoài paging range() còn phải chống CSV injection (csvCell) và test với >1000 dòng — không phải 1 hàm 2h.",
+       "hours": 4
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    },
+    {
+     "key": "E01-S06",
+     "title": "[Story] 共通レイアウト・ロール別メニュー・記録先業務日セレクタ",
+     "body": "ログイン後の全画面で共通のヘッダー・メニュー・表示規約を提供する。\n受入条件：\n- メニューが common-spec §2 のロール別に表示される\n- ヘッダーに業務日と 5 状態を表示\n- 解除中の日があるとき記録系 6 画面に「記録先業務日」選択が出て、選んだ日が p_day で送られる\n- 金額・日付・全角半角変換・100 件ページングが共通部品で統一",
+     "spec": [
+      "common-spec.md §1-§3",
+      "D-02"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S06-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] ロール別メニューとヘッダー（業務日 5 状態）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロール判定による表示制御。試作 (app)/layout.tsx を改修",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "common-spec.md §1-§2",
+        "prototype/src/app/(app)/layout.tsx"
+       ],
+       "body": "メニュー 12 項目をロール別に出し分け、ヘッダーに業務日・状態（未開始／開始済／ロック済／解除申請中／解除中）を表示。\n完了条件：9 ロール＋外部で表示メニューが §2 と一致。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E01-S06-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] 記録先業務日セレクタ（p_day 伝搬）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "解除中の日の有無で表示が変わり、6 画面の送信値に影響",
+       "depends_on": [
+        "E01-S06-T01",
+        "E01-S03-T02"
+       ],
+       "spec": [
+        "common-spec.md §1",
+        "D-02",
+        "SCR-029"
+       ],
+       "body": "解除中の日があるとき SCR-012/014/015/017/018/026 のヘッダーに選択欄を出し、選択値を各 API の `day` に渡す共通フックを作る。\n完了条件：既定は本日、解除中の日を選ぶと p_day が送られる。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      },
+      {
+       "key": "E01-S06-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] 共通フォーマッタ（金額・税抜/税込ラベル・日付・全角半角変換・検索正規化）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "変換規則が多いが純関数",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "common-spec.md §3",
+        "C-08",
+        "C-15"
+       ],
+       "body": "¥ 3 桁区切り・-¥ 表記、YYYY-MM-DD、全角→半角自動変換、全角半角・かなカナ無視の検索キー生成を実装。\n完了条件：単体テストで規約の全行を確認。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E01-S06-T04",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] 共通一覧部品（100 件ページング・総件数・既定並び順）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 1,
+       "why": "表示部品のみ",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "common-spec.md §3"
+       ],
+       "body": "総件数表示・前へ/次へ・ページ番号を持つ一覧部品を作る。\n完了条件：SCR-013/019/025/039/049 で再利用できる API になっている。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 2,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E01-S06-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] 共通仕様（メニュー・記録先業務日・表示規約）のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロール×画面と解除中有無の組合せ",
+       "depends_on": [
+        "E01-S06-T01"
+       ],
+       "spec": [
+        "common-spec.md"
+       ],
+       "body": "ロール別メニュー、5 状態表示、記録先業務日の表示条件・送信値、表示規約のテスト観点を作る。\n完了条件：観点表がレビュー済み。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 9,
+     "hours": 18
+    },
+    {
+     "key": "E01-S07",
+     "title": "[Story] 精算分（参加者×業務日）の共通関数（帰属業務日・税抜／税込請求）",
+     "body": "与信判定（相対取引）・精算明細・完納奨励金が共通で使う「精算分」を DB 関数として先に用意する（INC_FUNCTIONS §2.2 の前半）。\n受入条件：\n- 訂正行は元取引の業務日（帰属業務日）に寄る\n- 税込請求は税率ごとに円未満切捨てで加算（ADR-012）\n- TC-INC-10 の税込額 16,306 が再現できる",
+     "spec": [
+      "INC_CALC_DETAIL 4.4",
+      "INC_FUNCTIONS.md §2.2",
+      "PAY_FUNCTIONS.md §2.5",
+      "ADR-012",
+      "D-22"
+     ],
+     "tasks": [
+      {
+       "key": "E01-S07-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 帰属業務日の再帰解決（ref_trade_id を根まで辿る）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "再訂正の多段チェーンを再帰 CTE で解決",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.4",
+        "PAY_FUNCTIONS.md §2.5"
+       ],
+       "body": "reversal/adjustment 行から kind=normal の根を辿り root_day を返す関数（または CTE ビュー）を作る。\n完了条件：3 段訂正で根の業務日を返すテストが緑。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E01-S07-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 精算分の税抜請求・税込請求（税率ごと切捨て）関数",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "金額計算。税率混在と切捨て単位が完納・与信の正しさを決める",
+       "depends_on": [
+        "E01-S07-T01"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.4",
+        "ADR-012",
+        "D-22",
+        "C-02"
+       ],
+       "body": "参加者×帰属業務日で billed（税抜）と billed_tax = Σ_r(S_r + floor(S_r×r)) を返す関数を作る（支払期日・完納判定は E11）。\n完了条件：TC-INC-10 の税込 16,306、全量訂正で billed=0 を確認。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E01-S07-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] 精算分関数のテスト設計（帰属業務日・税率混在・全量訂正）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "訂正チェーンと税率の組合せ",
+       "depends_on": [
+        "E01-S07-T01"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL §5",
+        "TC-INC-06",
+        "TC-INC-10"
+       ],
+       "body": "月跨ぎ訂正、多段訂正、8%/10% 混在、全量訂正（billed=0）のケースと期待値を作る。\n完了条件：TC-INC-06・10 の入力から期待 billed/billed_tax が導ける。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      }
+     ],
+     "swp": 9,
+     "hours": 18
+    }
+   ],
+   "swp": 86,
+   "hours": 172,
+   "issue_count": 37
+  },
+  {
+   "key": "E02",
+   "title": "[Epic] 認証・アカウント・アクセス制御",
+   "milestone": "M1",
+   "body": "ログイン失敗ロック・セッションタイムアウト・外部アカウント（閲覧専用・aal2）の判定と、アカウント一覧・ロール付与を実装する。",
+   "spec": [
+    "SCR-001",
+    "SCR-006",
+    "SCR-007",
+    "API-AUTH-02",
+    "API-ACC-01",
+    "ADR-013",
+    "AUTH_FUNCTIONS.md",
+    "ACC_FUNCTIONS.md"
+   ],
+   "stories": [
+    {
+     "key": "E02-S01",
+     "title": "[Story] SCR-001 ログイン（失敗ロック・無操作タイムアウト）/ API-AUTH-02",
+     "body": "5 回連続失敗で 15 分ロック、無操作 30 分でログアウトするログインを実装する。\n受入条件：\n- 5 回目の失敗で M_AUTH_04、15 分後に解除、成功で回数リセット\n- 未登録メールも同じ応答・同等の処理時間\n- ログイン後は next パラメータの画面へ戻る\n- 30 分無操作で M_AUTH_05 を案内",
+     "spec": [
+      "SCR-001",
+      "API-AUTH-02",
+      "AUTH_FUNCTIONS.md §2.8-§2.9",
+      "D-27",
+      "D-34",
+      "ADR-013",
+      "QA-057"
+     ],
+     "tasks": [
+      {
+       "key": "E02-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] ログインロック RPC（check_login_lock・record_login_failure・record_login_success）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "anon 実行・列挙防止・競合時のカウント整合",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "D-27",
+        "D-34",
+        "AUTH_FUNCTIONS.md §2.8"
+       ],
+       "body": "D-34 の 3 関数を作成（前 2 つは anon に EXECUTE）。\n完了条件：5 回で locked_until=+15 分、成功で 0/NULL、未登録メールでも例外を出さない。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E02-S01-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-AUTH-02 /api/auth/login Route Handler",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "ロック判定→signInWithPassword→失敗記録の順序と応答時間の均一化",
+       "depends_on": [
+        "E02-S01-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-AUTH-02",
+        "AUTH_FUNCTIONS.md §2.9",
+        "ADR-013"
+       ],
+       "body": "ロック中は M_AUTH_04、認証失敗は record_login_failure、成功は record_login_success を呼ぶ Route を作る。\n完了条件：未登録・誤パスワード・ロック中で応答形式と処理時間が同等。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E02-S01-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-001 ログイン画面改修（next 遷移・エラー表示）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "試作 login-form を API-AUTH-02 経由に変更",
+       "depends_on": [
+        "E02-S01-T02",
+        "E01-S05-T02"
+       ],
+       "spec": [
+        "SCR-001",
+        "prototype/src/app/login/login-form.tsx"
+       ],
+       "body": "フォーム送信先を /api/auth/login に変更、next パラメータで元画面へ戻す、M_SYS_02/03・M_AUTH_04 を表示、タイトルを「運営支援システム」に統一。\n完了条件：SCR-001 §5 の Event がすべて動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S01-T04",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] 無操作 30 分のセッション無効化",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "proxy とクライアントの両方で最終操作時刻を扱う",
+       "depends_on": [
+        "E02-S01-T03"
+       ],
+       "spec": [
+        "SCR-001",
+        "ADR-013",
+        "AUTH_FUNCTIONS.md §2.1"
+       ],
+       "body": "最終操作から 30 分でサインアウトしてログイン画面に M_AUTH_05 を表示する。\n完了条件：29 分は継続、30 分で無効化を確認。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S01-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-001 / API-AUTH-02 のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロック境界・列挙防止・タイムアウト",
+       "depends_on": [
+        "E02-S01-T01"
+       ],
+       "spec": [
+        "SCR-001",
+        "ADR-013"
+       ],
+       "body": "失敗 4/5/6 回、ロック 14/15 分、成功リセット、未登録メール、30 分境界、next 遷移のケースを作る。\n完了条件：SCR-001 §5 の全 Event に対応ケースがある。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 12,
+     "hours": 24
+    },
+    {
+     "key": "E02-S02",
+     "title": "[Story] 外部アカウント種別と二段階認証（aal2）判定",
+     "body": "外部（参加者側）アカウントを staff と区別し、aal2 でなければ業務データを見せない。\n受入条件：\n- profiles.account_type が staff/external の 2 値で、external は participant_id 必須・ロールなし\n- 外部アカウントは aal2 未満で M_AUTH_06 を案内\n- MFA 方式（TOTP）について顧客確認が記録されている",
+     "spec": [
+      "D-21",
+      "D-35",
+      "ADR-011",
+      "ADR-013",
+      "ACC_FUNCTIONS.md §2.6",
+      "C-17"
+     ],
+     "tasks": [
+      {
+       "key": "E02-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] profiles.account_type/participant_id の制約と handle_new_user 改修",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "CHECK 制約とトリガー修正。値は staff/external に統一（gaps 参照）",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "D-21",
+        "ACC_FUNCTIONS.md §2.6",
+        "AUTH_FUNCTIONS.md §2.5"
+       ],
+       "body": "account_type CHECK を staff/external、external は participant_id 必須・roles='{}' とする。新規ユーザーは staff 既定。\n完了条件：制約違反の INSERT が失敗、既存ユーザーは staff。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S02-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] ログイン後の遷移分岐と aal2 未達の案内（M_AUTH_06）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "requireProfile で種別と AAL を判定",
+       "depends_on": [
+        "E02-S02-T01",
+        "E02-S01-T03"
+       ],
+       "spec": [
+        "SCR-001",
+        "AUTH_FUNCTIONS.md §2.3",
+        "D-35"
+       ],
+       "body": "外部アカウントで aal1 のとき業務画面を出さず M_AUTH_06 を表示（MFA 登録画面 SCR-002 は後続）。\n完了条件：外部 aal1 で業務画面にアクセスできない。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S02-T03",
+       "tracker": "investigation",
+       "title": "[Investigation] C-17 外部アカウントの二段階認証方式（TOTP）とアカウント発行手順の確認",
+       "role": "BrSE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 4,
+       "why": "顧客回答（メール）と設計（TOTP）が食い違い、SCR-002 も未設計",
+       "depends_on": [],
+       "spec": [
+        "C-17",
+        "QA-012-b",
+        "ADR-013"
+       ],
+       "body": "TOTP 採用可否と、外部アカウントの発行手段（後続の管理画面まで SQL 運用で良いか）を顧客に確認する。\n完了条件：回答を CONFIRMATION-LIST に記録し、必要なら SCR-002 の着手時期を決定。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ C4: spec còn mở (C-xx chưa trả lời) hoặc có version/đảo bút toán — rủi ro làm lại là thật.",
+       "hours": 6
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    },
+    {
+     "key": "E02-S03",
+     "title": "[Story] SCR-006 アカウント一覧",
+     "body": "sys_admin がアカウントを検索・確認できる一覧にする。\n受入条件：\n- sys_admin 以外は M_AUTH_02\n- 氏名・メール・種別・ロールで検索、種別・参加者・MFA 要否・登録日の列を表示",
+     "spec": [
+      "SCR-006",
+      "ACC_FUNCTIONS.md §2.3"
+     ],
+     "tasks": [
+      {
+       "key": "E02-S03-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-006 アカウント一覧（検索・列追加・権限制御）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "試作 accounts/page.tsx の改修と検索条件",
+       "depends_on": [
+        "E02-S02-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-006",
+        "ACC_FUNCTIONS.md §2.3"
+       ],
+       "body": "ロールのチェックボックスを外して一覧専用にし、検索・列追加・MFA 要否の算出を行う。\n完了条件：SCR-006 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 2,
+     "hours": 4
+    },
+    {
+     "key": "E02-S04",
+     "title": "[Story] SCR-007 ロール付与 / API-ACC-01（set_roles）",
+     "body": "ロール変更を理由付き・履歴付きで行う。\n受入条件：\n- 理由必須（M_ACC_04）、変更要約と確認ダイアログ\n- 自分の sys_admin は外せない（画面・DB）\n- 外部アカウントにはロールを付与できない\n- role_change_history に before/after・理由が残る",
+     "spec": [
+      "SCR-007",
+      "API-ACC-01",
+      "ACC_SET_ROLES_DETAIL",
+      "D-26"
+     ],
+     "tasks": [
+      {
+       "key": "E02-S04-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] set_roles(uuid, text[], text)・role_change_history 記録と API-ACC-01 改修",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "RPC 改修と履歴 INSERT。自己 sys_admin 剥奪・外部拒否の判定",
+       "depends_on": [
+        "E01-S02-T02",
+        "E01-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "ACC_SET_ROLES_DETAIL",
+        "API-ACC-01",
+        "D-26",
+        "ACC_FUNCTIONS.md §2.1-2.2"
+       ],
+       "body": "理由必須、ロールの正規化（重複除去・並び順）、外部アカウント拒否、履歴 INSERT を実装し、API-ACC-01 Route を §3.1 形式に改修。\n完了条件：ACC_SET_ROLES_DETAIL の全 Error 行がテストで再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S04-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-007 ロール付与モーダル（変更要約・履歴表示）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "モーダル新設と差分表示",
+       "depends_on": [
+        "E02-S04-T01",
+        "E02-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "SCR-007",
+        "ACC_FUNCTIONS.md §2.4"
+       ],
+       "body": "変更要約・理由入力・M_CFM_01・履歴一覧・MFA 案内（B-11）を持つモーダルを作る。\n完了条件：SCR-007 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E02-S04-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-006 / SCR-007 / API-ACC-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "権限・自己剥奪・外部の判定",
+       "depends_on": [
+        "E02-S04-T01"
+       ],
+       "spec": [
+        "SCR-007",
+        "ACC_SET_ROLES_DETAIL"
+       ],
+       "body": "SCR-006 の権限制御・検索、理由なし、自己 sys_admin 剥奪、外部への付与、不明ロール、履歴記録のケースを作る。\n完了条件：DETAIL の Error 表を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    }
+   ],
+   "swp": 27,
+   "hours": 54,
+   "issue_count": 17
+  },
+  {
+   "key": "E03",
+   "title": "[Epic] 業務日運用（ホーム・業務日の開始）",
+   "milestone": "M1",
+   "body": "02:00 区切りの業務日を開始し、ホームで当日の状況・警告をロール別に示す。",
+   "spec": [
+    "SCR-004",
+    "API-BD-01",
+    "BD_OPEN_DETAIL",
+    "HOME_FUNCTIONS.md"
+   ],
+   "stories": [
+    {
+     "key": "E03-S01",
+     "title": "[Story] SCR-004 ホーム（業務日ダッシュボード）/ API-BD-01 業務日の開始",
+     "body": "当日の業務日を開始し、件数・警告をロール別に表示する。\n受入条件：\n- 本日がロック済みなら開始ボタン非表示、RPC も M_BD_06\n- 開始前に M_CFM_01\n- 取引件数は通常取引のみ、訂正分は別表示（trade_totals）\n- 資格期限警告は全 4 区分・trade/settlement/dept_head のみ表示、未ロックの過去業務日を警告",
+     "spec": [
+      "SCR-004",
+      "API-BD-01",
+      "BD_OPEN_DETAIL",
+      "HOME_FUNCTIONS.md"
+     ],
+     "tasks": [
+      {
+       "key": "E03-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] open_business_day と API-BD-01 の改修（ロック済み本日の拒否）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態判定の追加と応答形式の統一",
+       "depends_on": [
+        "E01-S03-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "BD_OPEN_DETAIL",
+        "API-BD-01",
+        "HOME_FUNCTIONS.md §2.1"
+       ],
+       "body": "本日が locked なら M_BD_06、unlock_requested/unlocked の別日があっても開始可。Route は §3.1 形式。\n完了条件：BD_OPEN_DETAIL の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E03-S01-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-004 業務日カード・件数・警告・ロール別表示",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "trade_totals を使った集計表示とロール別制御",
+       "depends_on": [
+        "E03-S01-T01",
+        "E01-S06-T01",
+        "E06-S04-T01"
+       ],
+       "spec": [
+        "SCR-004",
+        "HOME_FUNCTIONS.md §2.6",
+        "D-33"
+       ],
+       "body": "開始ボタン（確認ダイアログ）、件数カード（通常／訂正分離）、ロール別の表示・リンク制御、セクション単位の M_SYS_01、資格期限警告（全 4 区分・残日数）と未ロック過去日の警告 A-5。\n完了条件：SCR-004 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E03-S01-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-004 / API-BD-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "業務日状態×ロールの組合せ",
+       "depends_on": [
+        "E03-S01-T01"
+       ],
+       "spec": [
+        "SCR-004",
+        "BD_OPEN_DETAIL"
+       ],
+       "body": "未開始／開始済／ロック済／解除中の各状態での開始可否、表示ロール、02:00 境界のケースを作る。\n完了条件：SCR-004 §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    }
+   ],
+   "swp": 6,
+   "hours": 12,
+   "issue_count": 5
+  },
+  {
+   "key": "E04",
+   "title": "[Epic] 参加者・参加資格（許可／承認）",
+   "milestone": "M1",
+   "body": "4 区分の参加者と、許可（仲卸）・承認（売買参加者）の資格判定・状態変更を実装する。登録フロー（FT-005/006）は対象外。",
+   "spec": [
+    "SCR-008",
+    "SCR-009",
+    "SCR-047",
+    "API-PRT-01",
+    "PRT_QUALIFICATION_CHECK_DETAIL",
+    "PRT_SET_STATUS_DETAIL",
+    "ADR-006"
+   ],
+   "stories": [
+    {
+     "key": "E04-S01",
+     "title": "[Story] 参加資格判定 qualification_error（許可／承認の別規則）",
+     "body": "取引・引渡しで使う資格判定を 4 引数版に一本化する。\n受入条件：\n- 卸売業者は買受不可、買出人は相対のみ可・せり不可（M_PRT_04）\n- 許可・承認それぞれの状態・有効期限（valid_to、期限切れは導出）で判定\n- 画面から直接呼べない（内部関数）",
+     "spec": [
+      "PRT_QUALIFICATION_CHECK_DETAIL",
+      "PRT_FUNCTIONS.md §2.1",
+      "D-32",
+      "ADR-006",
+      "QA-013-a/b"
+     ],
+     "tasks": [
+      {
+       "key": "E04-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] qualification_error(uuid, date, side, method) 4 引数版",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "区分×方式×根拠×状態×期限の判定。相対の買出人可が取引の主経路を左右",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "PRT_QUALIFICATION_CHECK_DETAIL",
+        "D-03",
+        "D-32"
+       ],
+       "body": "旧 2 引数版を drop し、立場・取引方式・根拠別の状態と有効期間で判定するメッセージを返す関数を作る。\n完了条件：DETAIL §4.1〜4.4 の判定表がテストで再現。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E04-S01-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] 資格判定の判定表テスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "4 区分×2 方式×4 状態×期限の組合せ",
+       "depends_on": [
+        "E04-S01-T01"
+       ],
+       "spec": [
+        "PRT_QUALIFICATION_CHECK_DETAIL"
+       ],
+       "body": "区分・方式・状態・期限切れ（valid_to < 判定業務日）の組合せ表と期待メッセージを作る。\n完了条件：判定表の全セルにケースがある。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    },
+    {
+     "key": "E04-S02",
+     "title": "[Story] SCR-008 参加者一覧",
+     "body": "参加者を区分・根拠・状態・期限で絞り込み、期限を強調表示する。\n受入条件：\n- 根拠（許可／承認）を区分と別列で表示\n- 期限切れ＝赤、30 日以内＝黄（判定は業務日基準）",
+     "spec": [
+      "SCR-008",
+      "PRT_FUNCTIONS.md §2.4"
+     ],
+     "tasks": [
+      {
+       "key": "E04-S02-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-008 参加者一覧（絞込み・期限強調）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "試作 participants/page.tsx 改修、業務日基準の期限判定",
+       "depends_on": [
+        "E01-S06-T04",
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "SCR-008",
+        "PRT_FUNCTIONS.md §2.4"
+       ],
+       "body": "区分・根拠・状態・期限で絞り込み、期限切れ／失効間近を強調、名称から SCR-009 へ遷移。\n完了条件：SCR-008 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 2,
+     "hours": 4
+    },
+    {
+     "key": "E04-S03",
+     "title": "[Story] SCR-009 参加者詳細",
+     "body": "許可・承認で異なるレイアウトで資格情報・履歴を表示する。\n受入条件：\n- 区分ごとのレイアウト（表 3 の比較どおり）\n- 状態変更履歴（participant_status_history）を表示、ロールにより状態変更ボタンを出す",
+     "spec": [
+      "SCR-009",
+      "PRT_FUNCTIONS.md §2.5"
+     ],
+     "tasks": [
+      {
+       "key": "E04-S03-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-009 参加者詳細（区分別レイアウト・履歴）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "区分による出し分けと履歴表示",
+       "depends_on": [
+        "E04-S02-T01"
+       ],
+       "spec": [
+        "SCR-009",
+        "PRT_FUNCTIONS.md §2.5"
+       ],
+       "body": "許可／承認／市場登録／取引地点登録でレイアウトを切替え、資格情報・与信枠・状態履歴を表示。\n完了条件：4 区分の表示が SCR-009 §4 と一致。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E04-S03-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-008 / SCR-009 のテスト設計",
+       "role": "QA",
+       "priority": "Low",
+       "scope": 1,
+       "complexity": 1,
+       "why": "表示中心",
+       "depends_on": [
+        "E04-S03-T01"
+       ],
+       "spec": [
+        "SCR-008",
+        "SCR-009"
+       ],
+       "body": "SCR-008 の絞込みと期限強調の境界、SCR-009 の 4 区分レイアウト差・履歴・ロール別ボタンのケースを作る。\n完了条件：観点表レビュー済み。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 3,
+     "hours": 6
+    },
+    {
+     "key": "E04-S04",
+     "title": "[Story] SCR-047 参加資格 状態変更 / API-PRT-01（set_participant_status）",
+     "body": "4 保存状態の遷移を区分別規則で行い、履歴を残す。\n受入条件：\n- 遷移表（SCR-047 表 1）にない遷移は拒否\n- 理由・条件・番号・期間を履歴に追記のみで記録\n- settlement のみ実行可",
+     "spec": [
+      "SCR-047",
+      "API-PRT-01",
+      "PRT_SET_STATUS_DETAIL",
+      "D-03",
+      "C-05"
+     ],
+     "tasks": [
+      {
+       "key": "E04-S04-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] set_participant_status 7 引数版（遷移表・区分別規則・履歴）と API-PRT-01",
+       "role": "BE",
+       "priority": "High",
+       "scope": 3,
+       "complexity": 3,
+       "why": "状態遷移と区分別必須項目、行ロック",
+       "depends_on": [
+        "E01-S02-T05",
+        "E01-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "PRT_SET_STATUS_DETAIL",
+        "API-PRT-01",
+        "D-03",
+        "PRT_FUNCTIONS.md §2.2-2.3"
+       ],
+       "body": "対象行を FOR UPDATE し、遷移表と区分別規則で判定、participants 更新と履歴 INSERT を行う。API-PRT-01 Route も §3.1 形式で作る。\n完了条件：PRT_SET_STATUS_DETAIL の Error 表が再現。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E04-S04-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-047 状態変更モーダル",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "遷移可能な状態のみ選択肢に出す",
+       "depends_on": [
+        "E04-S04-T01",
+        "E04-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "SCR-047"
+       ],
+       "body": "現在状態と区分から遷移先を絞り、理由・条件・番号・期間の入力と確認ダイアログを表示。\n完了条件：SCR-047 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E04-S04-T03",
+       "tracker": "investigation",
+       "title": "[Investigation] C-05 参加資格の状態遷移表（4 状態＋期限切れ導出）の顧客確認",
+       "role": "BrSE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 4,
+       "why": "QA-059 の解釈が弊社案のまま",
+       "depends_on": [],
+       "spec": [
+        "C-05",
+        "QA-059",
+        "SCR-047 §6 表 0・表 1"
+       ],
+       "body": "FIG-010 の 8 名称の扱い（申請・違反・解除は状態でない）と遷移表を顧客に確認する。\n完了条件：回答を記録し、差異があれば set_participant_status の修正タスクを起票。",
+       "swp_skill": 3,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Hạ C4→C3: chỉ xin khách xác nhận bảng trạng thái mình đã đề xuất, không phải thiết kế lại.",
+       "hours": 4
+      },
+      {
+       "key": "E04-S04-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-047 / API-PRT-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "遷移表×区分の組合せ",
+       "depends_on": [
+        "E04-S04-T01"
+       ],
+       "spec": [
+        "SCR-047",
+        "PRT_SET_STATUS_DETAIL"
+       ],
+       "body": "4 状態間の全遷移（可／不可）×区分、必須項目欠落、履歴内容のケースを作る。\n完了条件：遷移表の全セルにケースがある。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 12,
+     "hours": 24
+    }
+   ],
+   "swp": 23,
+   "hours": 46,
+   "issue_count": 14
+  },
+  {
+   "key": "E05",
+   "title": "[Epic] ロット受付・目利き・公開",
+   "milestone": "M1",
+   "body": "受付（荷主マスタ・業務日別採番・受付票）、人による目利き記録（公開後の記録し直し）、販売方法の選択・公開を実装する。",
+   "spec": [
+    "SCR-012",
+    "SCR-013",
+    "SCR-014",
+    "SCR-015",
+    "API-LOT-01",
+    "API-LOT-02",
+    "API-LOT-03",
+    "API-LOT-04",
+    "LOT_INTAKE_DETAIL",
+    "LOT_INSPECTION_DETAIL",
+    "LOT_PUBLISH_DETAIL",
+    "ADR-010"
+   ],
+   "stories": [
+    {
+     "key": "E05-S01",
+     "title": "[Story] SCR-012 ロット受付 / API-LOT-02（intake_lot）",
+     "body": "タブレットで連続受付し、受付票を印刷する。\n受入条件：\n- 荷主はマスタ選択または暫定登録\n- ロットコードは記録先業務日で L-YYMMDD-nnnn\n- 解除中の日を選ぶとその日で受付\n- 受付票をブラウザ印刷できる",
+     "spec": [
+      "SCR-012",
+      "API-LOT-02",
+      "LOT_INTAKE_DETAIL",
+      "D-08",
+      "D-31"
+     ],
+     "tasks": [
+      {
+       "key": "E05-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] intake_lot 新シグネチャ（荷主解決・p_day・採番）と API-LOT-02",
+       "role": "BE",
+       "priority": "High",
+       "scope": 3,
+       "complexity": 2,
+       "why": "RPC 置換と Route のメッセージ統一",
+       "depends_on": [
+        "E01-S03-T03",
+        "E01-S03-T02",
+        "E01-S02-T04",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "LOT_INTAKE_DETAIL",
+        "API-LOT-02",
+        "LOT_FUNCTIONS.md §2.2-2.3"
+       ],
+       "body": "intake_lot(uuid, uuid, text, int, numeric, date) を作成し、荷主 ID または名称で暫定登録、daily_counters で採番。Route は error-codes の文言に統一。\n完了条件：LOT_INTAKE_DETAIL の Error 表が再現。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 3,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E05-S01-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-012 ロット受付画面（タブレット・連続入力）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "独立画面 /lots/new。初期値なし・取引可能な卸売業者のみ",
+       "depends_on": [
+        "E05-S01-T01",
+        "E01-S06-T02"
+       ],
+       "spec": [
+        "SCR-012"
+       ],
+       "body": "荷主選択＋暫定登録、単位表示、受付結果、直近受付一覧、連続入力を実装。\n完了条件：SCR-012 §5 の Event が動作（ボタン高さ 48px 以上）。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E05-S01-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] 受付票のブラウザ印刷",
+       "role": "FE",
+       "priority": "Low",
+       "scope": 1,
+       "complexity": 2,
+       "why": "印刷用 CSS と様式（C-06 未回答のため簡易様式）",
+       "depends_on": [
+        "E05-S01-T02"
+       ],
+       "spec": [
+        "SCR-012",
+        "C-06"
+       ],
+       "body": "受付結果から受付票を印刷用レイアウトで表示し window.print する。\n完了条件：A4 1 枚に必要項目が収まる。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E05-S01-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-012 / API-LOT-02・SCR-013 / API-LOT-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "荷主・採番・記録先業務日",
+       "depends_on": [
+        "E05-S01-T01"
+       ],
+       "spec": [
+        "SCR-012",
+        "LOT_INTAKE_DETAIL"
+       ],
+       "body": "荷主既存／暫定、数量境界、ロック日・解除中日の受付、採番上限、一覧の絞込み・ページングのケースを作る。\n完了条件：DETAIL と SCR §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E05-S02",
+     "title": "[Story] SCR-013 ロット一覧 / API-LOT-01",
+     "body": "ロットを状態・品目・販売方法で絞り込み、未公開を警告する。\n受入条件：\n- 100 件ページング＋総件数（200 件打ち切り廃止）\n- 状態ラベルは state-models に合わせる（受付／販売済）\n- 受付は SCR-012 へのボタンに置換",
+     "spec": [
+      "SCR-013",
+      "API-LOT-01",
+      "LOT_FUNCTIONS.md §2.1"
+     ],
+     "tasks": [
+      {
+       "key": "E05-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-LOT-01 絞込み（状態・品目・販売方法）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 1,
+       "why": "クエリ条件の追加",
+       "depends_on": [
+        "E01-S05-T01",
+        "E01-S04-T01"
+       ],
+       "spec": [
+        "API-LOT-01",
+        "LOT_FUNCTIONS.md §2.1"
+       ],
+       "body": "GET /api/lots に status・product・method・page を追加し、ロール外は 403。\n完了条件：API-LOT-01 の応答例どおり。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 1,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E05-S02-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-013 ロット一覧（絞込み・状態別件数・未公開警告）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 1,
+       "why": "一覧表示の改修",
+       "depends_on": [
+        "E05-S02-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-013"
+       ],
+       "body": "絞込み、状態別件数、未公開警告、受付時刻・目利き列、ラベル修正を実装。\n完了条件：SCR-013 §5 の Event が動作。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 2,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 2,
+     "hours": 4
+    },
+    {
+     "key": "E05-S03",
+     "title": "[Story] SCR-015 目利き結果記録 / API-LOT-03（record_inspection）",
+     "body": "目利き待ちキューから人が評価を記録する（自動判定しない）。\n受入条件：\n- 評価は 4 択ボタン、初期選択なし\n- 公開後も理由付きで記録し直し可（inspections.reason）\n- キューは定期更新",
+     "spec": [
+      "SCR-015",
+      "API-LOT-03",
+      "LOT_INSPECTION_DETAIL",
+      "D-17",
+      "ADR-010",
+      "QA-063"
+     ],
+     "tasks": [
+      {
+       "key": "E05-S03-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] record_inspection（公開後の記録し直し・理由・p_day）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態別の判定変更と理由必須",
+       "depends_on": [
+        "E01-S03-T02",
+        "E01-S02-T03",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "LOT_INSPECTION_DETAIL",
+        "API-LOT-03",
+        "D-17"
+       ],
+       "body": "record_inspection(uuid, text, text, text, date) に置換し、公開後は理由必須で記録可にする。Route も更新。\n完了条件：LOT_INSPECTION_DETAIL の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E05-S03-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-015 目利き画面（待ちキュー＋記録パネル）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "タブレット向け新設画面と定期更新",
+       "depends_on": [
+        "E05-S03-T01",
+        "E05-S02-T01",
+        "E01-S06-T02"
+       ],
+       "spec": [
+        "SCR-015"
+       ],
+       "body": "API-LOT-01 で待ちキューを定期更新、4 択ボタン、記録し直し時の理由入力と確認ダイアログを実装。\n完了条件：SCR-015 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E05-S03-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-015 / API-LOT-03 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態別（公開前後）の判定",
+       "depends_on": [
+        "E05-S03-T01"
+       ],
+       "spec": [
+        "SCR-015",
+        "LOT_INSPECTION_DETAIL"
+       ],
+       "body": "受付／目利き済／公開後の記録、理由なし、ロック日のケースを作る。\n完了条件：DETAIL と SCR §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    },
+    {
+     "key": "E05-S04",
+     "title": "[Story] SCR-014 ロット詳細・公開 / API-LOT-04（publish_lot）",
+     "body": "販売方法（相対／せり）を選んでロットを公開する。\n受入条件：\n- 販売方法はラジオで相対が初期選択\n- 公開前に M_CFM_01\n- 目利き履歴・販売済数量・関連取引の未引渡しを表示",
+     "spec": [
+      "SCR-014",
+      "API-LOT-04",
+      "LOT_PUBLISH_DETAIL"
+     ],
+     "tasks": [
+      {
+       "key": "E05-S04-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] publish_lot(uuid, text, date) と API-LOT-04",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "業務日判定をロットの業務日で行う",
+       "depends_on": [
+        "E01-S03-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "LOT_PUBLISH_DETAIL",
+        "API-LOT-04"
+       ],
+       "body": "publish_lot を p_day 付きに置換し、公開済みへの再送は M_LOT_03。\n完了条件：LOT_PUBLISH_DETAIL の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E05-S04-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-014 ロット詳細（公開・履歴・関連取引）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "目利き入力を分離し参照中心に",
+       "depends_on": [
+        "E05-S04-T01",
+        "E07-S01-T01"
+       ],
+       "spec": [
+        "SCR-014"
+       ],
+       "body": "販売方法ラジオ・確認ダイアログ・目利き履歴（理由）・関連取引と未引渡し列を表示し、目利きは SCR-015 へ遷移。\n完了条件：SCR-014 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E05-S04-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-014 / API-LOT-04 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "状態別公開可否",
+       "depends_on": [
+        "E05-S04-T01"
+       ],
+       "spec": [
+        "SCR-014",
+        "LOT_PUBLISH_DETAIL"
+       ],
+       "body": "未目利き・目利き済・公開済・ロック日・解除中日の公開ケースを作る。\n完了条件：DETAIL を網羅。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 5,
+     "hours": 10
+    }
+   ],
+   "swp": 21,
+   "hours": 42,
+   "issue_count": 17
+  },
+  {
+   "key": "E06",
+   "title": "[Epic] 相対取引・せり結果",
+   "milestone": "M1",
+   "body": "取引価値の大半を占める相対取引を主経路として、確定ルール（数量・資格・与信警告・金額切捨て・解除中日）を DB で担保する。せりは結果記録のみ。取引一覧・詳細（訂正チェーン）・CSV も含む。",
+   "spec": [
+    "SCR-017",
+    "SCR-018",
+    "SCR-019",
+    "SCR-020",
+    "SCR-037",
+    "API-TRD-01",
+    "API-TRD-02",
+    "API-TRD-03",
+    "TRD_CONFIRM_DETAIL",
+    "TRD_EXPORT_CSV_DETAIL",
+    "TRD_FUNCTIONS.md",
+    "ADR-007",
+    "ADR-008"
+   ],
+   "stories": [
+    {
+     "key": "E06-S01",
+     "title": "[Story] API-TRD-02 confirm_trade（相対取引の確定ルール）",
+     "body": "相対取引・せり結果の確定を 1 つの RPC で担保する。\n受入条件：\n- ロット行ロックで利用可能数量が負にならない、残 0 で sold_out\n- 金額 = floor(数量 × 単価)（通常列）\n- 売買参加者の与信超過は警告のみ（M_PRT_05）、承知で over_limit_ack=true\n- 解除中の業務日を p_day で指定して確定できる",
+     "spec": [
+      "API-TRD-02",
+      "TRD_CONFIRM_DETAIL",
+      "TRD_FUNCTIONS.md",
+      "D-12",
+      "D-24",
+      "D-30",
+      "D-32",
+      "C-03",
+      "C-04"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] trades.amount を通常列化する移行（D-30、§6.1 手順 7）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "PG15 で生成式を外すためビューの drop→再作成が必要",
+       "depends_on": [
+        "E01-S02-T05"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md",
+        "D-30"
+       ],
+       "body": "v_daily_reconciliation を drop → amount の drop expression → 同定義・security_invoker で再作成 → grant。既存値は変更しない。\n完了条件：移行後もビュー結果が移行前と一致。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E06-S01-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] confirm_trade 新シグネチャ（ロット行ロック・数量減算・金額切捨て・採番）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "並行確定と金額計算。相対の主経路",
+       "depends_on": [
+        "E06-S01-T01",
+        "E01-S03-T03",
+        "E01-S03-T02",
+        "E04-S01-T01"
+       ],
+       "spec": [
+        "TRD_CONFIRM_DETAIL 4.1-4.4, 4.6",
+        "D-24",
+        "D-30",
+        "ADR-008"
+       ],
+       "body": "confirm_trade(…, p_ack_over_limit, p_auctioned_at, p_note, p_day) を作成し、ロット FOR UPDATE、資格判定、amount=floor、auctioned_at、note を登録。\n完了条件：並行確定で数量が負にならず、TRD_CONFIRM_DETAIL の Error 表が再現。",
+       "special": "aitai",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E06-S01-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] buyer_outstanding（未払残高・税込）内部関数",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "精算分の税込請求−入金の合計。範囲と性能（D-20）が課題",
+       "depends_on": [
+        "E01-S07-T02"
+       ],
+       "spec": [
+        "TRD_FUNCTIONS.md §2.7",
+        "D-12",
+        "ADR-012"
+       ],
+       "body": "精算分ごとに greatest(billed_tax − 入金, 0) を合計する内部関数を作り、EXECUTE を剥奪。\n完了条件：入金ありなし・過入金のケースで期待値、1 参加者 1 年分で p95 を記録。",
+       "special": "aitai",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E06-S01-T04",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 与信枠の警告判定（M_PRT_05）と over_limit_ack 記録",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "警告のみ（拒否しない）への変更。試作は拒否",
+       "depends_on": [
+        "E06-S01-T02",
+        "E06-S01-T03"
+       ],
+       "spec": [
+        "TRD_CONFIRM_DETAIL 4.5",
+        "D-12",
+        "QA-008-a/b"
+       ],
+       "body": "売買参加者かつ credit_limit ありで outstanding + 今回税込 > credit_limit のとき、ack なしは M_PRT_05、ack ありは over_limit_ack=true で確定。\n完了条件：仲卸・買出人は判定しない、超過なしで ack 送信しても記録しない。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E06-S01-T05",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] get_buyer_credit RPC（与信枠の事前表示用）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロール確認付きで 2 値のみ返す窓口",
+       "depends_on": [
+        "E06-S01-T03",
+        "E01-S03-T01"
+       ],
+       "spec": [
+        "D-32",
+        "TRD_FUNCTIONS.md §2.8"
+       ],
+       "body": "require_role(trade, settlement, dept_head) の後 {credit_limit, outstanding} を返す。外部は 403。\n完了条件：qualification_error・buyer_outstanding を直接呼ぶと権限エラー。",
+       "special": "aitai",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S01-T06",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-TRD-02 Route Handler（ack・auctioned_at・note・day）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 2,
+       "why": "形式チェックと新ヘルパ適用",
+       "depends_on": [
+        "E06-S01-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-TRD-02",
+        "TRD_FUNCTIONS.md §2.3"
+       ],
+       "body": "body の形式チェック（数量小数 1 桁、note 200 文字等）と RPC 呼出し、相対／せりで成功メッセージを分ける。\n完了条件：API-TRD-02 の応答例どおり。",
+       "special": "aitai",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E06-S01-T07",
+       "tracker": "investigation",
+       "title": "[Investigation] C-03・C-04 与信枠の比較基準・移行値と取引金額の端数処理の確認",
+       "role": "BrSE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 4,
+       "why": "試作の 1 日上限をそのまま与信枠に引き継ぐため値の意味が変わる",
+       "depends_on": [],
+       "spec": [
+        "C-03",
+        "C-04",
+        "D-12",
+        "D-30",
+        "MARKET_DB_CHANGES.md §6.2-5"
+       ],
+       "body": "未払残高（税込）基準・警告のみ・理由不要、移行値の見直し要否、円未満切捨てを顧客（運用・会計）に確認する。\n完了条件：回答を記録し、移行値の見直しが必要なら移行タスクに反映。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ C4: spec còn mở (C-xx chưa trả lời) hoặc có version/đảo bút toán — rủi ro làm lại là thật.",
+       "hours": 6
+      },
+      {
+       "key": "E06-S01-T08",
+       "tracker": "testdesign",
+       "title": "[Test Design] confirm_trade のテスト設計（数量・資格・与信・業務日）",
+       "role": "QA",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "相対の業務ルール変数が多い",
+       "depends_on": [
+        "E06-S01-T02"
+       ],
+       "spec": [
+        "TRD_CONFIRM_DETAIL",
+        "API-TRD-02"
+       ],
+       "body": "残数量境界と並行、買受人 3 区分×方式、与信超過±1 円・ack 有無、ロック日・解除中日、端数 1.5×823 のケースを作る。\n完了条件：TRD_CONFIRM_DETAIL の Error・Detail を網羅。",
+       "special": "aitai",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 10
+      }
+     ],
+     "swp": 27,
+     "hours": 54
+    },
+    {
+     "key": "E06-S02",
+     "title": "[Story] SCR-017 相対取引入力",
+     "body": "方式 A（1 件ずつのフォーム）＋ロット残数量の表示で相対取引を確定する。\n受入条件：\n- 買受人はコード入力＋候補、判定パネルで資格・与信を事前表示\n- 与信超過時は警告と承知チェックで確定\n- 選択ロットの本日の取引一覧を表示\n- trade ロールなしは閲覧のみ",
+     "spec": [
+      "SCR-017",
+      "API-TRD-02",
+      "D-32"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S02-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-017 入力フォーム（ロット選択・残数量・買受人コード候補・キーボード操作）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "タブレット主体の高頻度入力と候補検索",
+       "depends_on": [
+        "E06-S01-T06",
+        "E01-S06-T02"
+       ],
+       "spec": [
+        "SCR-017",
+        "PREMISE §2"
+       ],
+       "body": "相対ロットのみの選択、残数量表示、買受人コード入力＋候補、数量・単価・備考、確認ダイアログ、選択ロットの本日取引一覧（F 欄）を実装。\n完了条件：SCR-017 の C 欄の Event が動作。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      },
+      {
+       "key": "E06-S02-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-017 判定パネル（get_buyer_credit）と与信警告の承知フロー",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "警告→承知→再送の 2 段送信",
+       "depends_on": [
+        "E06-S02-T01",
+        "E06-S01-T05"
+       ],
+       "spec": [
+        "SCR-017",
+        "TRD_CONFIRM_DETAIL 4.5"
+       ],
+       "body": "Server Component で与信枠・未払残高を表示し、M_PRT_05 受信時に承知チェックを出して ack=true で再送する。\n完了条件：超過・非超過・ack 済みの表示が SCR-017 §5 と一致。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      },
+      {
+       "key": "E06-S02-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-017 のテスト設計（画面操作・警告フロー）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "画面 Event と警告の 2 段送信",
+       "depends_on": [
+        "E06-S02-T01"
+       ],
+       "spec": [
+        "SCR-017"
+       ],
+       "body": "Given-When-Then の全行、与信承知、ロール別閲覧、記録先業務日切替のケースを作る。\n完了条件：SCR-017 §5 を網羅。",
+       "special": "aitai",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E06-S03",
+     "title": "[Story] SCR-018 せり結果記録",
+     "body": "せりの結果（落札者・価格・落札時刻）を記録する。\n受入条件：\n- 専用 URL /trades/auction/new\n- 落札者候補は仲卸・売買参加者のみ（買出人は M_PRT_04）\n- 与信超過は相対と同じ警告",
+     "spec": [
+      "SCR-018",
+      "API-TRD-02",
+      "ADR-007"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S03-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-018 せり結果記録画面",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "SCR-017 部品の流用、落札時刻入力",
+       "depends_on": [
+        "E06-S02-T02"
+       ],
+       "spec": [
+        "SCR-018"
+       ],
+       "body": "せりロットのみ選択、落札者候補の絞込み、落札時刻（省略時は確定時刻）、確認者表示、不落導線（表示のみ）を実装。\n完了条件：SCR-018 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S03-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-018 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "相対との差分のみ",
+       "depends_on": [
+        "E06-S03-T01"
+       ],
+       "spec": [
+        "SCR-018"
+       ],
+       "body": "買出人拒否、落札時刻省略、与信警告のケースを作る。\n完了条件：SCR-018 §5 を網羅。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 3,
+     "hours": 6
+    },
+    {
+     "key": "E06-S04",
+     "title": "[Story] SCR-019 取引一覧 / API-TRD-01",
+     "body": "取引を条件で絞り込み、訂正行を区別表示する。\n受入条件：\n- 方法・区分・買受人・ロットの条件と 100 件ページング\n- 合計・方法別内訳は trade_totals（DB 集計）\n- 訂正行は参照元・更正チップ・淡青背景で区別",
+     "spec": [
+      "SCR-019",
+      "API-TRD-01",
+      "D-33",
+      "TRD_FUNCTIONS.md §2.4, §2.9"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S04-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] trade_totals RPC（件数・金額・方法別内訳、security invoker）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "集計 RPC。RLS をそのまま効かせる",
+       "depends_on": [
+        "E06-S01-T01",
+        "E01-S04-T01"
+       ],
+       "spec": [
+        "D-33",
+        "TRD_FUNCTIONS.md §2.9"
+       ],
+       "body": "trade_totals(p_from, p_to, p_method, p_kind, p_buyer, p_lot) を security invoker で作成。\n完了条件：一覧の合計と CSV 合計が一致。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S04-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-TRD-01 page/per_page と絞込み",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 1,
+       "why": "クエリ条件とページング",
+       "depends_on": [
+        "E01-S05-T01",
+        "E01-S04-T01"
+       ],
+       "spec": [
+        "API-TRD-01",
+        "TRD_FUNCTIONS.md §2.4"
+       ],
+       "body": "GET /api/trades に条件・page/per_page を追加し、ロール外は 403。\n完了条件：API-TRD-01 の応答例どおり。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 2,
+       "final_complexity": 1,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E06-S04-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-019 取引一覧画面",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "訂正行の表示規則",
+       "depends_on": [
+        "E06-S04-T02",
+        "E06-S04-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-019"
+       ],
+       "body": "条件・方法別内訳・参照元列・更正チップ・確定者列・CSV ボタンを実装。\n完了条件：SCR-019 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S04-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-019 / API-TRD-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "訂正行表示と集計一致",
+       "depends_on": [
+        "E06-S04-T02"
+       ],
+       "spec": [
+        "SCR-019",
+        "API-TRD-01"
+       ],
+       "body": "条件組合せ、ページング、訂正行（取消・差額）の表示、合計一致、外部アカウントの自社分のケースを作る。\n完了条件：観点表レビュー済み。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    },
+    {
+     "key": "E06-S05",
+     "title": "[Story] SCR-020 取引詳細（訂正チェーン・未引渡し）",
+     "body": "取引の訂正チェーン全体と引渡し状況を参照する（入力フォームは持たない）。\n受入条件：\n- 再帰で多段の訂正チェーンを表示（計上業務日・申請者・承認者）\n- 未引渡し数量はチェーン累計（delivered_in_chain）\n- 審査待ちがあれば訂正申請ボタンを非活性＋理由表示",
+     "spec": [
+      "SCR-020",
+      "TRD_FUNCTIONS.md §2.2"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S05-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] trade_chain 再帰関数（取消行・差額行を含むチェーン）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "逆仕訳・差額行の多段チェーンを辿る",
+       "depends_on": [
+        "E06-S01-T01"
+       ],
+       "spec": [
+        "TRD_FUNCTIONS.md §2.2",
+        "ADR-003"
+       ],
+       "body": "任意の取引 ID から根と全子孫（reversal/adjustment）を返す関数を作る。\n完了条件：3 段訂正で全行が順序どおり返る。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E06-S05-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-020 取引詳細画面（参照専用）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "埋め込みフォームの撤去と表示追加",
+       "depends_on": [
+        "E06-S05-T01",
+        "E07-S01-T01"
+       ],
+       "spec": [
+        "SCR-020"
+       ],
+       "body": "チェーン表示、卸売業者・確定者・落札時刻・備考・上限超過承知、SCR-022/026 への遷移を実装。\n完了条件：SCR-020 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S05-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-020 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "チェーンと未引渡しの表示",
+       "depends_on": [
+        "E06-S05-T02"
+       ],
+       "spec": [
+        "SCR-020"
+       ],
+       "body": "多段訂正、引渡しありの訂正、審査待ちありのケースを作る。\n完了条件：SCR-020 §5 を網羅。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    },
+    {
+     "key": "E06-S06",
+     "title": "[Story] SCR-037 取引明細 CSV 出力 / API-TRD-03",
+     "body": "業務日の取引明細を 21 列の CSV で出力する。\n受入条件：\n- 出力前に業務日・状態・件数の確認ダイアログ\n- 1,000 行超でも欠落なし（range ページング）\n- ファイル名 trades-{day}-{status}.csv、CSV インジェクション対策",
+     "spec": [
+      "SCR-037",
+      "API-TRD-03",
+      "TRD_EXPORT_CSV_DETAIL"
+     ],
+     "tasks": [
+      {
+       "key": "E06-S06-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-TRD-03 CSV 出力（21 列・range ストリーム）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "共通 CSV 基盤に列定義を載せる",
+       "depends_on": [
+        "E01-S05-T03",
+        "E06-S04-T01"
+       ],
+       "spec": [
+        "API-TRD-03",
+        "TRD_EXPORT_CSV_DETAIL"
+       ],
+       "body": "業務日の存在確認（M_BD_05）、21 列の組立て、ログ出力を実装。\n完了条件：TRD_EXPORT_CSV_DETAIL §4 の全手順が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E06-S06-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-037 出力確認ダイアログ",
+       "role": "FE",
+       "priority": "Low",
+       "scope": 1,
+       "complexity": 1,
+       "why": "ダイアログのみ",
+       "depends_on": [
+        "E06-S06-T01",
+        "E06-S04-T03"
+       ],
+       "spec": [
+        "SCR-037"
+       ],
+       "body": "業務日・状態・件数を表示して確認後にダウンロード。\n完了条件：SCR-037 §5 の Event が動作。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E06-S06-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-037 / API-TRD-03 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "大量件数と文字種",
+       "depends_on": [
+        "E06-S06-T01"
+       ],
+       "spec": [
+        "SCR-037",
+        "TRD_EXPORT_CSV_DETAIL"
+       ],
+       "body": "0 件・1,000/1,001/3,500 件、危険文字列、存在しない業務日、ロール外のケースを作る。\n完了条件：DETAIL を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 5,
+     "hours": 10
+    }
+   ],
+   "swp": 56,
+   "hours": 112,
+   "issue_count": 30
+  },
+  {
+   "key": "E07",
+   "title": "[Epic] 引渡し",
+   "milestone": "M1",
+   "body": "引渡しの記録（分割・資格確認・記録時の業務日）と、訂正チェーン全体での未引渡し集計・状況ボードを実装する。",
+   "spec": [
+    "SCR-025",
+    "SCR-026",
+    "API-DLV-01",
+    "DLV_RECORD_DETAIL",
+    "DLV_FUNCTIONS.md"
+   ],
+   "stories": [
+    {
+     "key": "E07-S01",
+     "title": "[Story] API-DLV-01 record_delivery と未引渡しのチェーン集計",
+     "body": "引渡しを記録し、未引渡し数量を訂正チェーン全体で計算する。\n受入条件：\n- 買受人の資格を確認（QA-050）\n- 開始済み業務日がないとき M_BD_01\n- deliveries.business_day は記録時の業務日（分割引渡しは記録時点に計上）\n- 訂正承認で引渡しを付け替えない",
+     "spec": [
+      "API-DLV-01",
+      "DLV_RECORD_DETAIL",
+      "D-19",
+      "D-23",
+      "COR_FUNCTIONS.md §2.3-2.4"
+     ],
+     "tasks": [
+      {
+       "key": "E07-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] delivered_in_chain・trade_open_qty のチェーン集計（D-19）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "付け替え廃止に伴う集計方式の変更",
+       "depends_on": [
+        "E06-S05-T01",
+        "E01-S02-T04"
+       ],
+       "spec": [
+        "D-19",
+        "COR_FUNCTIONS.md §2.3-2.4",
+        "DLV_FUNCTIONS.md §2.3"
+       ],
+       "body": "チェーン内の引渡し（normal/reversal/adjustment）を合計する delivered_in_chain と、それを使う trade_open_qty を作る。\n完了条件：訂正後もチェーン累計で未引渡しが正しい。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E07-S01-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] record_delivery(uuid, numeric, text, date) と API-DLV-01",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "資格確認追加・業務日記録・p_day",
+       "depends_on": [
+        "E07-S01-T01",
+        "E04-S01-T01",
+        "E01-S03-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "DLV_RECORD_DETAIL",
+        "API-DLV-01"
+       ],
+       "body": "数量 ≤ 未引渡し、買受人資格、M_BD_01、business_day=記録先業務日、kind=normal を実装。Route は M_QTY_01 に統一。\n完了条件：DLV_RECORD_DETAIL の Error 表が再現。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E07-S01-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] record_delivery のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "分割・訂正後・業務日跨ぎ",
+       "depends_on": [
+        "E07-S01-T02"
+       ],
+       "spec": [
+        "DLV_RECORD_DETAIL",
+        "API-DLV-01"
+       ],
+       "body": "分割引渡し、全量、超過、訂正後チェーン、業務日跨ぎ（QA-041）、資格失効のケースを作る。\n完了条件：DETAIL を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E07-S02",
+     "title": "[Story] SCR-025 引渡し状況ボード",
+     "body": "取引の引渡し状況（待機中／引渡し中／完了）と滞留を一覧する。\n受入条件：\n- 状態・滞留の導出と件数カード\n- 業務日・状態・買受人・滞留で検索、100 件ページング\n- 数量 0 の訂正後取引を除外",
+     "spec": [
+      "SCR-025",
+      "DLV_FUNCTIONS.md §2.4"
+     ],
+     "tasks": [
+      {
+       "key": "E07-S02-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-025 引渡し状況ボード",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態導出と検索",
+       "depends_on": [
+        "E07-S01-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-025"
+       ],
+       "body": "状態・滞留導出、件数カード、検索、最終引渡し日時・区分列、delivery ロールは SCR-026 へ遷移を実装。\n完了条件：SCR-025 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 2,
+     "hours": 4
+    },
+    {
+     "key": "E07-S03",
+     "title": "[Story] SCR-026 引渡し記録",
+     "body": "タブレットで引渡しを記録する。\n受入条件：\n- 確認ダイアログ・全量ボタン・累積列・回次番号\n- 記録時の業務日を表示、解除中の日も選択可",
+     "spec": [
+      "SCR-026",
+      "API-DLV-01"
+     ],
+     "tasks": [
+      {
+       "key": "E07-S03-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-026 引渡し記録画面（タブレット）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "独立画面の新設",
+       "depends_on": [
+        "E07-S01-T02",
+        "E01-S06-T02"
+       ],
+       "spec": [
+        "SCR-026",
+        "DLV_FUNCTIONS.md §2.5"
+       ],
+       "body": "未引渡し数量、全量ボタン、累積・回次表示、確認ダイアログ、記録先業務日を実装。\n完了条件：SCR-026 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E07-S03-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-025 / SCR-026 のテスト設計",
+       "role": "QA",
+       "priority": "Low",
+       "scope": 1,
+       "complexity": 1,
+       "why": "画面 Event",
+       "depends_on": [
+        "E07-S03-T01"
+       ],
+       "spec": [
+        "SCR-026"
+       ],
+       "body": "SCR-025 の 3 状態・滞留境界・数量 0 除外、SCR-026 の全量・分割・超過・確認キャンセルのケースを作る。\n完了条件：SCR-026 §5 を網羅。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 3,
+     "hours": 6
+    }
+   ],
+   "swp": 13,
+   "hours": 26,
+   "issue_count": 10
+  },
+  {
+   "key": "E08",
+   "title": "[Epic] 訂正（追記型・一段承認）",
+   "milestone": "M2",
+   "body": "確定済み取引・引渡しを追記のみで訂正する（取消行＋差額行）。申請・審査（承認／却下／差戻し）と画面 3 本。",
+   "spec": [
+    "SCR-022",
+    "SCR-023",
+    "SCR-024",
+    "API-COR-01",
+    "API-COR-02",
+    "COR_REQUEST_DETAIL",
+    "COR_REVIEW_DETAIL",
+    "ADR-003"
+   ],
+   "stories": [
+    {
+     "key": "E08-S01",
+     "title": "[Story] API-COR-01 訂正申請（request_correction）",
+     "body": "取引・引渡しの訂正を申請する。\n受入条件：\n- 申請ロールは trade/delivery/settlement/dept_head\n- 引渡し済数量の下限を申請時に判定（M_COR_05）\n- 差戻し元への再申請（resubmit_of）\n- 審査待ちが既にある取引は M_COR_04",
+     "spec": [
+      "API-COR-01",
+      "COR_REQUEST_DETAIL",
+      "D-18"
+     ],
+     "tasks": [
+      {
+       "key": "E08-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] request_correction 新シグネチャ（target_type・delivery・resubmit_of）と API-COR-01",
+       "role": "BE",
+       "priority": "High",
+       "scope": 3,
+       "complexity": 3,
+       "why": "訂正対象 2 種と再申請の検証",
+       "depends_on": [
+        "E07-S01-T01",
+        "E01-S02-T05",
+        "E01-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "COR_REQUEST_DETAIL",
+        "API-COR-01",
+        "D-18",
+        "COR_FUNCTIONS.md §2.1, §2.5"
+       ],
+       "body": "旧シグネチャを drop し、対象取引・引渡しの状態、数量・単価、下限、再申請元を検証して pending で登録。API-COR-01 Route も §3.1 形式で作る。\n完了条件：COR_REQUEST_DETAIL の Error 表が再現。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E08-S01-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] request_correction のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "対象種別×状態×数量",
+       "depends_on": [
+        "E08-S01-T01"
+       ],
+       "spec": [
+        "COR_REQUEST_DETAIL"
+       ],
+       "body": "取引／引渡し訂正、下限、再申請、重複申請、ロール別のケースを作る。\n完了条件：DETAIL を網羅。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E08-S02",
+     "title": "[Story] API-COR-02 訂正審査（review_correction：承認・却下・差戻し・取消行／差額行）",
+     "body": "照合部門長が訂正を審査し、承認時は取消行と差額行を追記する。\n受入条件：\n- 申請者本人は審査不可、却下・差戻しはコメント必須\n- 取消行は元行 amount の符号反転コピー、差額行は floor で計算、元行は UPDATE しない\n- 引渡しを付け替えない、ロック済み業務日のロット数量は戻さない\n- 増額で与信超過は警告＋承知で承認可",
+     "spec": [
+      "API-COR-02",
+      "COR_REVIEW_DETAIL",
+      "D-12",
+      "D-19",
+      "D-23",
+      "D-30"
+     ],
+     "tasks": [
+      {
+       "key": "E08-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] review_correction の共通判定・却下・差戻し",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態・本人・コメント判定",
+       "depends_on": [
+        "E08-S01-T01"
+       ],
+       "spec": [
+        "COR_REVIEW_DETAIL 4.1-4.3",
+        "COR_FUNCTIONS.md §2.2"
+       ],
+       "body": "p_decision（approve/reject/return）、本人拒否、コメント必須、returned 終端を実装。\n完了条件：COR_REVIEW_DETAIL 4.2・4.3 の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E08-S02-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 取引訂正の承認：取消行（符号反転）・差額行の追記",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 4,
+       "why": "逆仕訳と金額の対称性（取消で合計 0）、ロック日の数量非復元、与信再判定",
+       "depends_on": [
+        "E08-S02-T01",
+        "E06-S01-T04",
+        "E06-S01-T01"
+       ],
+       "spec": [
+        "COR_REVIEW_DETAIL 4.4-4.5",
+        "D-30",
+        "D-12"
+       ],
+       "body": "取消行（amount 符号反転コピー、コード＋R）と差額行（floor、コード＋A）を追記し、開始中業務日に計上。\n完了条件：取消で合計 0、元行が不変、TC-INC-04 の訂正行が再現。",
+       "special": "aitai",
+       "swp_skill": 8,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Tách: bản gốc S3×C4=8 gộp 4 việc (取消行・差額行・ロット数量・与信). Giữ phần bút toán ở đây (5), phần số lượng + 与信 sang E08-S02-T07 (S2×C3=3).",
+       "hours": 10
+      },
+      {
+       "key": "E08-S02-T07",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 取引訂正の承認：ロット数量の戻しと与信再判定（ロック日は数量非復元）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "ロック日判定と get_buyer_credit 再判定。SWP レビューで E08-S02-T02 から分割",
+       "depends_on": [
+        "E08-S02-T02"
+       ],
+       "spec": [
+        "COR_REVIEW_DETAIL 4.4-4.5",
+        "D-12"
+       ],
+       "body": "開始中業務日のロットのみ数量を戻す。ロック済み日は戻さない。差額で与信超過になる場合は警告→承知フロー。\n完了条件：ロック日・開始中日の両ケースで数量が仕様どおり、与信警告が SCR-024 に返る。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E08-S02-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 引渡し訂正の承認（deliveries の reversal/adjustment 追記）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "引渡しの追記型訂正",
+       "depends_on": [
+        "E08-S02-T01",
+        "E07-S01-T01"
+       ],
+       "spec": [
+        "COR_REVIEW_DETAIL 4.6",
+        "D-23"
+       ],
+       "body": "ref_delivery_id 付きで reversal/adjustment 行を追記し、試作の付け替え UPDATE（0003:94）を廃止。\n完了条件：チェーン累計が訂正後の値になる。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E08-S02-T04",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-COR-02 Route Handler（decision・ack）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "形式チェック、p_day は渡さない",
+       "depends_on": [
+        "E08-S02-T02",
+        "E08-S02-T03",
+        "E01-S05-T01",
+        "E08-S02-T07"
+       ],
+       "spec": [
+        "API-COR-02",
+        "COR_FUNCTIONS.md §2.6",
+        "SCR-029"
+       ],
+       "body": "decision・comment・ack_over_limit を検証して RPC を呼ぶ（計上先は常に開始中の業務日）。\n完了条件：API-COR-02 の応答例どおり。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E08-S02-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] review_correction のテスト設計（逆仕訳・差額・与信・ロック日）",
+       "role": "QA",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "金額・数量・状態の組合せが多い",
+       "depends_on": [
+        "E08-S02-T02",
+        "E08-S02-T07"
+       ],
+       "spec": [
+        "COR_REVIEW_DETAIL",
+        "TC-INC-04"
+       ],
+       "body": "全量取消、数量・単価変更、端数の対称性、再訂正、ロック日ロット、増額与信、引渡し訂正のケースを作る。\n完了条件：DETAIL 4.2〜4.7 を網羅。",
+       "special": "aitai",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 10
+      }
+     ],
+     "swp": 19,
+     "hours": 38
+    },
+    {
+     "key": "E08-S03",
+     "title": "[Story] SCR-022 訂正申請 作成",
+     "body": "取引詳細から独立画面で訂正を申請する。\n受入条件：\n- /trades/{id}/corrections/new、確認ダイアログ\n- 取引訂正と引渡し訂正を選べる\n- 変更なしは送信ボタン非活性",
+     "spec": [
+      "SCR-022",
+      "API-COR-01"
+     ],
+     "tasks": [
+      {
+       "key": "E08-S03-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-022 訂正申請画面",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "対象切替と差分表示",
+       "depends_on": [
+        "E08-S01-T01",
+        "E06-S05-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "SCR-022"
+       ],
+       "body": "対象種別の切替、変更前後表示、理由、再申請時の元申請表示、確認ダイアログを実装。\n完了条件：SCR-022 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E08-S03-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-022 のテスト設計",
+       "role": "QA",
+       "priority": "Low",
+       "scope": 1,
+       "complexity": 2,
+       "why": "画面 Event",
+       "depends_on": [
+        "E08-S03-T01"
+       ],
+       "spec": [
+        "SCR-022"
+       ],
+       "body": "取引／引渡し、変更なし、再申請、エラー表示のケースを作る。\n完了条件：SCR-022 §5 を網羅。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 3,
+     "hours": 6
+    },
+    {
+     "key": "E08-S04",
+     "title": "[Story] SCR-023 訂正申請一覧",
+     "body": "訂正申請を状態別に一覧し、審査画面へ遷移する。\n受入条件：\n- 状態 4 種（審査待ち／承認／却下／差戻し）\n- 「自分が審査できる申請のみ」の絞込み",
+     "spec": [
+      "SCR-023"
+     ],
+     "tasks": [
+      {
+       "key": "E08-S04-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-023 訂正申請一覧",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 1,
+       "why": "一覧と絞込み",
+       "depends_on": [
+        "E08-S02-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-023"
+       ],
+       "body": "状態・申請者・対象の絞込み、自分が審査できる申請のみ、SCR-024 への遷移を実装。\n完了条件：SCR-023 §5 の Event が動作。",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 2,
+       "final_complexity": 1,
+       "review_reason": "",
+       "hours": 2
+      }
+     ],
+     "swp": 1,
+     "hours": 2
+    },
+    {
+     "key": "E08-S05",
+     "title": "[Story] SCR-024 訂正申請 審査",
+     "body": "比較表と追記行プレビューを見て承認・却下・差戻しする。\n受入条件：\n- 訂正前後の比較表と、承認時に追記される取消行・差額行のプレビュー\n- 与信超過時は警告と承知チェック\n- 本人申請は操作不可",
+     "spec": [
+      "SCR-024",
+      "API-COR-02"
+     ],
+     "tasks": [
+      {
+       "key": "E08-S05-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-024 審査画面（比較表・追記行プレビュー・3 択）",
+       "role": "FE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "プレビュー金額を DB 計算と一致させる",
+       "depends_on": [
+        "E08-S02-T04",
+        "E08-S04-T01"
+       ],
+       "spec": [
+        "SCR-024"
+       ],
+       "body": "比較表、追記行プレビュー（符号反転・floor）、承認／却下／差戻し、与信承知、確認ダイアログを実装。\n完了条件：SCR-024 §5 の Event が動作し、プレビューと実際の追記行が一致。",
+       "special": "aitai",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      },
+      {
+       "key": "E08-S05-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-023 / SCR-024 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "3 択と警告フロー",
+       "depends_on": [
+        "E08-S05-T01"
+       ],
+       "spec": [
+        "SCR-024"
+       ],
+       "body": "SCR-023 の状態別表示・審査可能のみ絞込み、承認・却下・差戻し、コメント必須、本人、与信承知、他者処理済みのケースを作る。\n完了条件：SCR-024 §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 5,
+     "hours": 10
+    }
+   ],
+   "swp": 36,
+   "hours": 72,
+   "issue_count": 19
+  },
+  {
+   "key": "E09",
+   "title": "[Epic] 日次照合・業務日ロック・ロック解除",
+   "milestone": "M2",
+   "body": "日次照合表、ロック前チェックとスナップショット保存、照合事務の解除申請と部門長承認（QA-025）を実装する。",
+   "spec": [
+    "SCR-028",
+    "SCR-029",
+    "API-BD-02",
+    "API-BD-03",
+    "API-BD-04",
+    "BD_LOCK_DETAIL",
+    "REC_FUNCTIONS.md",
+    "ADR-004"
+   ],
+   "stories": [
+    {
+     "key": "E09-S01",
+     "title": "[Story] API-BD-02 業務日ロック（lock_business_day：ロック前チェック・スナップショット）",
+     "body": "業務日をロックし、照合スナップショットを保存する。\n受入条件：\n- 未公開ロットがあれば M_BD_03（売れ残りはロック可、導出表示）\n- open と unlocked の両方からロック可、再ロックでスナップショット取り直し\n- ロック済み日の照合値が後の訂正で変わらない",
+     "spec": [
+      "API-BD-02",
+      "BD_LOCK_DETAIL",
+      "D-05",
+      "D-28"
+     ],
+     "tasks": [
+      {
+       "key": "E09-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] lock_business_day とスナップショット保存（DELETE＋INSERT）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "照合値の固定と再ロック",
+       "depends_on": [
+        "E01-S03-T02",
+        "E01-S02-T02",
+        "E06-S01-T01"
+       ],
+       "spec": [
+        "BD_LOCK_DETAIL",
+        "D-05",
+        "D-28",
+        "REC_FUNCTIONS.md §2.1"
+       ],
+       "body": "未公開ロット判定、unlocked からの再ロック、daily_reconciliation_snapshots の DELETE＋INSERT、Route の §3.1 応答を実装。\n完了条件：BD_LOCK_DETAIL の Error 表が再現、再ロックでスナップショット更新。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 10
+      },
+      {
+       "key": "E09-S01-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] lock_business_day のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "チェック 5 項目と再ロック",
+       "depends_on": [
+        "E09-S01-T01"
+       ],
+       "spec": [
+        "BD_LOCK_DETAIL",
+        "SCR-029"
+       ],
+       "body": "未公開あり、売れ残り、差異、未引渡し、審査待ち、再ロック、ロック後訂正のケースを作る。\n完了条件：DETAIL を網羅。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E09-S02",
+     "title": "[Story] SCR-028 日次照合表",
+     "body": "業務日の照合表を表示する。\n受入条件：\n- ロック済み日はスナップショット、未ロック日はリアルタイム値\n- 参加者別精算サマリー・当日計上の訂正・相対／せり比率を表示\n- ロットの状態（受付／目利き済／公開／売切／売れ残り）を区別",
+     "spec": [
+      "SCR-028",
+      "REC_FUNCTIONS.md §2.4, §2.8"
+     ],
+     "tasks": [
+      {
+       "key": "E09-S02-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-028 照合表本体（スナップショット／リアルタイム切替・状態区別）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "データ源の切替表示",
+       "depends_on": [
+        "E09-S01-T01"
+       ],
+       "spec": [
+        "SCR-028"
+       ],
+       "body": "業務日選択（状態表示）、ロック済み・解除中バナー、照合表本体、SCR-029 への相互リンクを実装。\n完了条件：ロック後に訂正しても表示値が変わらない。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E09-S02-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-028 参加者別精算サマリー・当日訂正・比率",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "集計表示の追加",
+       "depends_on": [
+        "E09-S02-T01",
+        "E06-S04-T01"
+       ],
+       "spec": [
+        "SCR-028"
+       ],
+       "body": "D 欄（参加者別精算）、E 欄（当日計上の訂正）、B-5（相対／せり比率）を表示し SCR-048 へ遷移。\n完了条件：SCR-028 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E09-S02-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-028 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロック前後の値",
+       "depends_on": [
+        "E09-S02-T01"
+       ],
+       "spec": [
+        "SCR-028"
+       ],
+       "body": "未ロック・ロック済・解除中・再ロック後の表示値のケースを作る。\n完了条件：SCR-028 §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 6,
+     "hours": 12
+    },
+    {
+     "key": "E09-S03",
+     "title": "[Story] SCR-029 業務日ロック管理 / API-BD-03・04 ロック解除申請・承認",
+     "body": "ロック前チェックとロック、解除申請・承認を 1 画面で行う。\n受入条件：\n- B-1 のチェック 5 項目（NG は未公開ロットのみ）\n- 照合事務が解除申請、照合部門長が承認／却下（本人不可、1 日 1 件の pending）\n- 解除中の日は記録系画面で記録先に選べる",
+     "spec": [
+      "SCR-029",
+      "API-BD-03",
+      "API-BD-04",
+      "BD_LOCK_DETAIL",
+      "D-02",
+      "QA-025",
+      "QA-058"
+     ],
+     "tasks": [
+      {
+       "key": "E09-S03-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] request_business_day_unlock と API-BD-03",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態遷移と pending 一意",
+       "depends_on": [
+        "E01-S03-T02",
+        "E01-S02-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-BD-03",
+        "REC_FUNCTIONS.md §2.5",
+        "D-02"
+       ],
+       "body": "locked の日に解除申請を登録し unlock_requested にする（部分 UNIQUE）。\n完了条件：API-BD-03 の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E09-S03-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] review_business_day_unlock と API-BD-04",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "maker-checker と状態戻し",
+       "depends_on": [
+        "E09-S03-T01"
+       ],
+       "spec": [
+        "API-BD-04",
+        "REC_FUNCTIONS.md §2.6",
+        "D-02"
+       ],
+       "body": "dept_head が承認で unlocked、却下で locked に戻す。申請者本人は不可。\n完了条件：API-BD-04 の Error 表が再現。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E09-S03-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-029 ロック前チェック表示とロック実行",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "チェック結果の表示",
+       "depends_on": [
+        "E09-S01-T01",
+        "E01-S06-T01"
+       ],
+       "spec": [
+        "SCR-029"
+       ],
+       "body": "B-1 の 5 項目（売れ残り一覧を含む）と確認ダイアログ付きのロック／再ロックを実装。\n完了条件：SCR-029 の B・C 欄の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E09-S03-T04",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-029 解除申請・承認 UI",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "ロール別の操作出し分け",
+       "depends_on": [
+        "E09-S03-T02",
+        "E09-S03-T03"
+       ],
+       "spec": [
+        "SCR-029"
+       ],
+       "body": "解除申請（理由）、承認／却下（コメント）、申請状態表示を実装。\n完了条件：SCR-029 の解除フロー Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E09-S03-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-029 / API-BD-03・04 のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "状態遷移と記録可否表",
+       "depends_on": [
+        "E09-S03-T02"
+       ],
+       "spec": [
+        "SCR-029",
+        "API-BD-03",
+        "API-BD-04"
+       ],
+       "body": "locked→unlock_requested→unlocked→locked の遷移、本人、重複申請、解除中の記録可否表 10 行のケースを作る。\n完了条件：SCR-029 の表を網羅。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      }
+     ],
+     "swp": 12,
+     "hours": 24
+    }
+   ],
+   "swp": 26,
+   "hours": 52,
+   "issue_count": 14
+  },
+  {
+   "key": "E10",
+   "title": "[Epic] 支払実績・精算明細",
+   "milestone": "M3",
+   "body": "照合事務による入金の手入力と、参加者別・月の精算明細（帰属業務日・税込）を実装する。CSV 取込は対象外。",
+   "spec": [
+    "SCR-048",
+    "SCR-049",
+    "API-PAY-01",
+    "PAY_RECORD_DETAIL",
+    "PAY_FUNCTIONS.md"
+   ],
+   "stories": [
+    {
+     "key": "E10-S01",
+     "title": "[Story] SCR-049 支払実績 登録・一覧 / API-PAY-01（record_payment）",
+     "body": "入金を手入力で登録し、期日内／超過を確認する。\n受入条件：\n- 登録者（recorded_by）を保存・表示\n- 事前判定で税込精算額・残額・支払期日を表示、確定済み月・取引なし業務日に注意\n- 同一内容の入金は重複警告\n- 支払者・対象月・判定で検索、100 件ページング",
+     "spec": [
+      "SCR-049",
+      "API-PAY-01",
+      "PAY_RECORD_DETAIL",
+      "D-25"
+     ],
+     "tasks": [
+      {
+       "key": "E10-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] record_payment 本体置換（recorded_by・for_day 検証）と API-PAY-01",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "入力検証と登録者記録",
+       "depends_on": [
+        "E01-S02-T05",
+        "E01-S03-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "PAY_RECORD_DETAIL",
+        "API-PAY-01",
+        "PAY_FUNCTIONS.md §2.1-2.2"
+       ],
+       "body": "record_payment(uuid, numeric, date, date) を置換し recorded_by を設定、Route を §3.1 形式に。\n完了条件：PAY_RECORD_DETAIL の Error 表が再現。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E10-S01-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-049 登録フォームと事前判定（税込残額・期日）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "精算分・版の期日を使った事前表示",
+       "depends_on": [
+        "E10-S01-T01",
+        "E01-S07-T02",
+        "E11-S05-T01"
+       ],
+       "spec": [
+        "SCR-049"
+       ],
+       "body": "対象業務日（直近 60 件）、税込精算額・残額・支払期日・期日内判定の事前表示、確定済み月の注意、重複警告 D を実装。\n完了条件：SCR-049 の B・D 欄の Event が動作。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 6
+      },
+      {
+       "key": "E10-S01-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-049 支払実績一覧（検索・判定列）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "一覧と判定列",
+       "depends_on": [
+        "E10-S01-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-049"
+       ],
+       "body": "支払者・対象月・判定で検索、支払期日・期日内／超過・登録者列を表示。\n完了条件：SCR-049 の C 欄の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E10-S01-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-049 / API-PAY-01 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "期日境界と重複",
+       "depends_on": [
+        "E10-S01-T01"
+       ],
+       "spec": [
+        "SCR-049",
+        "PAY_RECORD_DETAIL"
+       ],
+       "body": "期日当日／翌日、未来日、取引なし業務日、確定済み月、重複のケースを作る。\n完了条件：DETAIL と SCR §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 9,
+     "hours": 18
+    },
+    {
+     "key": "E10-S02",
+     "title": "[Story] SCR-048 精算明細（参加者別・月）",
+     "body": "1 参加者・1 か月の精算を帰属業務日で確認する。\n受入条件：\n- 訂正行は元取引の業務日に集計し、計上業務日を併記\n- 税込精算額と税率別内訳、税込ベースの未入金\n- 行ステータス（保留／確認済み／調整済み）と引渡し状況・導線",
+     "spec": [
+      "SCR-048",
+      "PAY_FUNCTIONS.md §2.4-2.5",
+      "ADR-012"
+     ],
+     "tasks": [
+      {
+       "key": "E10-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 精算明細の取得（帰属業務日・税率別内訳・行ステータス導出）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "精算分関数の再利用と状態導出",
+       "depends_on": [
+        "E01-S07-T02"
+       ],
+       "spec": [
+        "PAY_FUNCTIONS.md §2.4-2.5",
+        "SCR-048"
+       ],
+       "body": "精算分ごとの税抜・税込・税率別内訳・入金・未引渡し・行ステータスを返すクエリ（ビューまたは関数）を作る。\n完了条件：TC-INC-10 の精算分で税率別内訳が一致。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E10-S02-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-048 精算明細タブ",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "タブ分け表示",
+       "depends_on": [
+        "E10-S02-T01",
+        "E01-S06-T03"
+       ],
+       "spec": [
+        "SCR-048"
+       ],
+       "body": "/settlements/{id}?tab=settlement で業務日別・取引明細（通常・逆仕訳・差額）、参加者区分・資格、SCR-020/050 への遷移を表示。\n完了条件：SCR-048 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E10-S02-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-048 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "訂正の帰属と税込表示",
+       "depends_on": [
+        "E10-S02-T01"
+       ],
+       "spec": [
+        "SCR-048"
+       ],
+       "body": "月跨ぎ訂正、税率混在、取引なし月、行ステータス 3 種のケースを作る。\n完了条件：SCR-048 §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    }
+   ],
+   "swp": 16,
+   "hours": 32,
+   "issue_count": 10
+  },
+  {
+   "key": "E11",
+   "title": "[Epic] 完納奨励金",
+   "milestone": "M3",
+   "body": "業務規程（版管理・maker-checker・年 4 回）に従い、精算分ごとの完納判定（税込）から取引率・交付率を求め、奨励金 floor(E×g×110/100) を月単位で計算・確定する。確定後の訂正・入金は最も早い未確定月に差分行として計上する。C-01（税込判定）など未確定事項は Investigation で並行確認する。",
+   "spec": [
+    "SCR-033",
+    "SCR-034",
+    "SCR-050",
+    "API-INC-01",
+    "API-INC-02",
+    "API-INC-03",
+    "INC_CALC_DETAIL",
+    "INC_RULE_DETAIL",
+    "INC_FUNCTIONS.md",
+    "ADR-005",
+    "ADR-012",
+    "ADR-014"
+   ],
+   "stories": [
+    {
+     "key": "E11-S01",
+     "title": "[Story] 規程版のデータモデルと既存版の移行（ADR-014 グループ A）",
+     "body": "規程・料率を版として保存できるデータモデルにする。\n受入条件：\n- 保存状態は pending/approved/rejected の 3 値、approved_by <> created_by、発効日は月初のみ（DB CHECK）\n- 既存版は段階 1 行（0%, rate）・approved に移行し rate 列を削除\n- 発効待ち・有効・失効は保存せず導出できる",
+     "spec": [
+      "INC_RULE_DETAIL §3, §5",
+      "D-01",
+      "MARKET_DB_CHANGES.md §6.2-2",
+      "ADR-014"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] incentive_rules 状態列・CHECK と incentive_rule_tiers 制約",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "maker-checker と月初発効を DB 制約で担保",
+       "depends_on": [
+        "E01-S02-T03"
+       ],
+       "spec": [
+        "D-01",
+        "INC_RULE_DETAIL §5"
+       ],
+       "body": "status 3 値、approved_by <> created_by、extract(day)=1、tiers の範囲・PK を付与する migration を作る。\n完了条件：違反 INSERT がすべて失敗。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S01-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 既存規程版の移行（rate→段階 1 行・approved）と rate 削除",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "既存月の計算結果と整合させる版移行",
+       "depends_on": [
+        "E11-S01-T01",
+        "E01-S02-T04"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md §6.2-2",
+        "D-01"
+       ],
+       "body": "既存版ごとに (0, rate) の段階を INSERT、status=approved（created_by/approved_by は NULL）、その後 rate を drop。\n完了条件：移行前後で各版の料率が一致。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S01-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 版の表示状態の導出（発効待ち・有効・失効）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 3,
+       "why": "保存せず業務日基準で導出。同日は approved_at 最新",
+       "depends_on": [
+        "E11-S01-T01",
+        "E01-S03-T02"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL §3"
+       ],
+       "body": "market_today() と effective_from・次の承認版から表示状態を返すビューまたは関数を作る。\n完了条件：同日ロールバック版を含むケースで期待どおりの状態。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E11-S02",
+     "title": "[Story] API-INC-02 規程版の起票（draft_incentive_rule）",
+     "body": "ルール管理者が新しい版を起票（承認申請）する。\n受入条件：\n- 発効日は当月より後の月初のみ（M_INC_07）\n- 段階は先頭 0%・昇順・重複なし・範囲内・小数桁数内（M_INC_08）\n- 支払期日 N は 1〜60（M_INC_11）、元にする版の存在確認\n- 版番号を採番して pending で保存",
+     "spec": [
+      "API-INC-02",
+      "INC_RULE_DETAIL 4.1-4.3",
+      "INC_FUNCTIONS.md §2.8, §2.10"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S02-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] draft_incentive_rule の検証と保存（版番号採番）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "段階表の検証規則が多い。年 4 回は承認時に判定",
+       "depends_on": [
+        "E11-S01-T01",
+        "E01-S03-T01"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL 4.2-4.3",
+        "INC_FUNCTIONS.md §2.8"
+       ],
+       "body": "require_role(rule_admin)、発効日・N・段階・元版の検証、'V'||採番（UNIQUE 違反時 1 回再採番）、版と段階の INSERT を実装。\n完了条件：INC_RULE_DETAIL 4.2 の Error 表が再現。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S02-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-INC-02 Route Handler（形式検証）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "形式チェックと note 正規化",
+       "depends_on": [
+        "E11-S02-T01",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-INC-02",
+        "INC_RULE_DETAIL 4.1"
+       ],
+       "body": "effective_from 形式、tiers 配列 1〜10 件、N 整数、note 500 文字を検証して RPC を呼ぶ。\n完了条件：API-INC-02 の応答例どおり。",
+       "special": "kannou",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E11-S02-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] 規程版起票のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "段階表の検証パターン",
+       "depends_on": [
+        "E11-S02-T01"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL 4.1-4.3",
+        "API-INC-02"
+       ],
+       "body": "発効日（当月・過去・月中）、段階（先頭≠0・降順・重複・範囲外・桁超過・11 件）、N 境界、ロールバック起票のケースを作る。\n完了条件：4.1・4.2 の Error 表を網羅。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    },
+    {
+     "key": "E11-S03",
+     "title": "[Story] API-INC-03 規程版の審査（review_incentive_rule：maker-checker・年 4 回）",
+     "body": "照合部門長が版を承認・却下する。\n受入条件：\n- 起票者本人は承認・却下とも不可（M_INC_06）\n- 却下はコメント必須（M_INC_10）\n- 承認時に発効月が開始済みなら M_INC_07、発効年の承認済み版が 4 件なら M_INC_05\n- 同時承認でも 5 件目が通らない",
+     "spec": [
+      "API-INC-03",
+      "INC_RULE_DETAIL 4.4-4.6",
+      "NFR-015",
+      "QA-043"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S03-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] review_incentive_rule の共通判定と却下",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "状態・本人・コメントの判定順",
+       "depends_on": [
+        "E11-S02-T01"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL 4.5",
+        "INC_FUNCTIONS.md §2.9"
+       ],
+       "body": "require_role(dept_head)、版 FOR UPDATE、存在・状態→本人→却下コメントの順で判定し、却下を保存。\n完了条件：INC_RULE_DETAIL 4.5 の Error 表が再現。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S03-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 規程版の承認（advisory lock による年 4 回判定・発効月判定）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 4,
+       "why": "規程上の回数制限を並行実行下で守る",
+       "depends_on": [
+        "E11-S03-T01"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL 4.6",
+        "NFR-015",
+        "QA-043"
+       ],
+       "body": "pg_advisory_xact_lock(発効年) で直列化し、発効月開始済み→M_INC_07、承認済み 4 件→M_INC_05 を判定して approved に更新。\n完了条件：2 セッション同時承認で 5 件目が必ず失敗。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S03-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-INC-03 Route Handler",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "形式チェック",
+       "depends_on": [
+        "E11-S03-T02",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-INC-03",
+        "INC_RULE_DETAIL 4.4"
+       ],
+       "body": "id 正の整数・approve boolean・comment 500 文字を検証し、承認／却下でメッセージを分ける。\n完了条件：API-INC-03 の応答例どおり。",
+       "special": "kannou",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E11-S03-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] 規程版審査のテスト設計（年 4 回・同時承認）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 4,
+       "why": "回数制限の並行テストと年跨ぎ",
+       "depends_on": [
+        "E11-S03-T02"
+       ],
+       "spec": [
+        "INC_RULE_DETAIL 4.4-4.6"
+       ],
+       "body": "本人、却下コメントなし、他者処理済み、発効月開始済み、4/5 件目、同時承認、ロールバック版の回数計上のケースを作る。\n完了条件：4.4〜4.6 を網羅し、並行ケースの実行手順がある。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      }
+     ],
+     "swp": 14,
+     "hours": 28
+    },
+    {
+     "key": "E11-S04",
+     "title": "[Story] SCR-034 規程・料率版 一覧・起票・承認",
+     "body": "版の一覧・起票・審査を 1 画面で行う。\n受入条件：\n- 状態（承認待ち／却下／発効待ち／有効／失効）を導出表示、年間変更回数を表示\n- rule_admin は起票・ロールバック起票（元版の値をコピー）\n- dept_head は本人以外の承認待ちを審査",
+     "spec": [
+      "SCR-034",
+      "API-INC-02",
+      "API-INC-03",
+      "INC_FUNCTIONS.md §2.7"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S04-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-034 版一覧（導出状態・年間変更回数）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "/incentives/rules 新設",
+       "depends_on": [
+        "E11-S01-T03",
+        "E01-S06-T01"
+       ],
+       "spec": [
+        "SCR-034"
+       ],
+       "body": "版一覧（発効日・N・段階・起票者・承認者・状態）、状態絞込み、年間変更回数 A-4 を表示。\n完了条件：SCR-034 の A・B 欄の表示 Event が動作。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E11-S04-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-034 起票フォーム（段階入力・ロールバック起票）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "可変行の段階入力と元版コピー",
+       "depends_on": [
+        "E11-S02-T02",
+        "E11-S04-T01"
+       ],
+       "spec": [
+        "SCR-034"
+       ],
+       "body": "1 行目 0%・0% 固定の段階入力（行追加・削除）、N、備考、元版コピー（B-7）、確認ダイアログ、エラー時の入力保持を実装。\n完了条件：SCR-034 の C 欄の Event が動作。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S04-T03",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-034 審査ダイアログ",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "本人の起票は非活性",
+       "depends_on": [
+        "E11-S03-T03",
+        "E11-S04-T01"
+       ],
+       "spec": [
+        "SCR-034"
+       ],
+       "body": "承認（確認ダイアログ）・却下（コメント必須）と M_INC_05/06/07/09 の表示を実装。\n完了条件：SCR-034 の D 欄の Event が動作。",
+       "special": "kannou",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 2
+      },
+      {
+       "key": "E11-S04-T04",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-034 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "画面 Event とロール",
+       "depends_on": [
+        "E11-S04-T02"
+       ],
+       "spec": [
+        "SCR-034"
+       ],
+       "body": "ロール別ボタン、段階入力、ロールバック起票、審査エラー表示のケースを作る。\n完了条件：SCR-034 §5 を網羅。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E11-S05",
+     "title": "[Story] 対象月の版選択と交付率の段階表引き・端数処理",
+     "body": "計算に使う版・交付率・奨励金額を決める内部関数を作る。\n受入条件：\n- 対象月の月初に有効な承認済み版（同日は approved_at 最新）を使う\n- 閾値ちょうどは上位段階（E×100 >= 閾値×T の掛け算比較）\n- 奨励金 = floor(E × g × 110/100)、中間値は丸めない\n- 月中発効の扱い（C-07）を顧客確認",
+     "spec": [
+      "INC_CALC_DETAIL 4.3, 4.5",
+      "INC_FUNCTIONS.md §2.3-2.4",
+      "D-13",
+      "QA-038",
+      "QA-039",
+      "C-07"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S05-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] effective_rule_for_month（月初基準の版選択）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 1,
+       "complexity": 4,
+       "why": "版管理規則（QA-038）の中核。試作は月末基準で逆",
+       "depends_on": [
+        "E11-S01-T01"
+       ],
+       "spec": [
+        "INC_FUNCTIONS.md §2.4",
+        "INC_CALC_DETAIL 4.3",
+        "D-13"
+       ],
+       "body": "approved かつ effective_from <= 月初の最新版（同日は approved_at 最新）を返す。版なし・段階 0 件は M_INC_01 用に NULL。\n完了条件：TC-INC-03（5 月は V1）と同日ロールバックのケースが緑。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S05-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 交付率の段階表引き（掛け算比較・閾値ちょうど上位）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 1,
+       "complexity": 3,
+       "why": "率の比較を丸めずに行う",
+       "depends_on": [
+        "E11-S01-T01"
+       ],
+       "spec": [
+        "INC_FUNCTIONS.md §2.3",
+        "INC_CALC_DETAIL 4.5-4",
+        "QA-039"
+       ],
+       "body": "E×100 >= min_trade_rate×T を満たす最大閾値の grant_rate を返す（T=0 は 0）。\n完了条件：TC-INC-02 の 95% ちょうどで 1.0%、TC-INC-05 で 0%。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 4
+      },
+      {
+       "key": "E11-S05-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 奨励金額の算出と端数処理（floor(E×g×110/100) の 1 回切捨て）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 1,
+       "complexity": 3,
+       "why": "金額。税係数は税率に関係なく固定",
+       "depends_on": [
+        "E11-S05-T02"
+       ],
+       "spec": [
+        "INC_FUNCTIONS.md §2.3",
+        "INC_CALC_DETAIL 4.5-5",
+        "BR-INC-01",
+        "ADR-012"
+       ],
+       "body": "incentive_amount を完成させ、R（numeric、表示は切捨て）、g、incentive を返す。\n完了条件：1,937.8975→1,937、165.066→165 を確認。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 4
+      },
+      {
+       "key": "E11-S05-T04",
+       "tracker": "investigation",
+       "title": "[Investigation] C-07 月の途中で料率が変わる場合の扱い（質疑書例 3）の確認",
+       "role": "BrSE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 4,
+       "why": "顧客例は 05-15 発効だが設計は月初のみ",
+       "depends_on": [],
+       "spec": [
+        "C-07",
+        "INC_RULE_DETAIL §5",
+        "INC_CALC_DETAIL TC-INC-03 注"
+       ],
+       "body": "発効日は月初のみ・対象月は月初の版で計算する設計で良いかを照合部門長に確認する。\n完了条件：回答を記録し、異なる場合は eff_rule と DB CHECK の改修タスクを起票。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S05-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] 版選択・段階表引き・端数の単体テスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "境界値が金額を左右",
+       "depends_on": [
+        "E11-S05-T02"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL §5",
+        "TC-INC-02",
+        "TC-INC-03",
+        "TC-INC-05",
+        "TC-INC-10"
+       ],
+       "body": "閾値ちょうど・直下、閾値 0% なし、T=0、月初発効・同日ロールバック、端数の切捨て境界のケースを作る。\n完了条件：INC_FUNCTIONS §2.3 の「例 1〜3 を検証」を満たす。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      }
+     ],
+     "swp": 13,
+     "hours": 26
+    },
+    {
+     "key": "E11-S06",
+     "title": "[Story] 支払期日と完納判定（税込請求額 vs 期日内入金）",
+     "body": "精算分ごとに支払期日と完納を判定する（精算分の金額は E01 の共通関数）。\n受入条件：\n- 期日 = 帰属業務日 + N 暦日（猶予なし）、期日内／期日後入金を分けて集計\n- 完納 = billed > 0 かつ 期日内入金 ≥ 税込請求額、過入金は完納、他の精算分に充当しない\n- 判定は complete/late/partial/unpaid/excluded の 5 種\n- C-01（税込判定）の顧客回答を反映できる",
+     "spec": [
+      "INC_CALC_DETAIL 4.4",
+      "INC_FUNCTIONS.md §2.2",
+      "ADR-012",
+      "C-01",
+      "C-02",
+      "QA-060"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S06-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 支払期日 due(d)=d+N と期日内／期日後入金の集計",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "暦日と業務日の混在、入金の業務日単位独立",
+       "depends_on": [
+        "E01-S07-T02",
+        "E11-S05-T01"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.4-5,6"
+       ],
+       "body": "精算分に due_date、paid_on_time、paid_late、last_paid_on を付与する（入金のみの業務日は精算分を作らない）。\n完了条件：TC-INC-01 の期日当日／翌日が正しく分かれる。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S06-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 完納判定（税込基準・判定 5 種）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 4,
+       "why": "C-01 未回答の規則。税込／税抜で結果が変わる",
+       "depends_on": [
+        "E11-S06-T01"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.4-7,8",
+        "ADR-012",
+        "QA-060",
+        "C-01"
+       ],
+       "body": "complete = billed>0 and paid_on_time >= billed_tax を実装し、judgement（complete/late/partial/unpaid/excluded）を返す。判定基準（税込／税抜）は 1 か所で切り替えられる構造にする。\n完了条件：TC-INC-05 の判定 4 種、TC-INC-09 の一部入金が再現。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S06-T03",
+       "tracker": "investigation",
+       "title": "[Investigation] C-01 完納判定を税込精算額で行うことの確認",
+       "role": "BrSE",
+       "priority": "Critical",
+       "scope": 1,
+       "complexity": 4,
+       "why": "質疑書の例は税抜。回答次第で全テスト期待値が変わる",
+       "depends_on": [],
+       "spec": [
+        "C-01",
+        "ADR-012",
+        "INC_CALC_DETAIL §5"
+       ],
+       "body": "完納＝税込精算額の全額が期日内入金、奨励金の基礎は税抜、を会計システム責任者に確認する。\n完了条件：回答を記録し、TC-INC の採用期待値（税込版／税抜版）を確定。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S06-T04",
+       "tracker": "investigation",
+       "title": "[Investigation] C-02 税額の端数処理単位（精算分×税率ごとの切捨て）の確認",
+       "role": "BrSE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 4,
+       "why": "会計システムの計算単位と不一致だと完納判定がずれる",
+       "depends_on": [],
+       "spec": [
+        "C-02",
+        "common-spec.md §3",
+        "INC_CALC_DETAIL §6 未決事項"
+       ],
+       "body": "税額を精算分（参加者×業務日）×税率ごとに円未満切捨てする方式が会計システムと一致するか確認する。\n完了条件：回答を記録し、不一致なら units の改修タスクを起票。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S06-T05",
+       "tracker": "testdesign",
+       "title": "[Test Design] 完納判定のテスト設計（TC-INC-05・06・09・10）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "判定 4 種と税込境界",
+       "depends_on": [
+        "E11-S06-T02"
+       ],
+       "spec": [
+        "TC-INC-05",
+        "TC-INC-06",
+        "TC-INC-09",
+        "TC-INC-10"
+       ],
+       "body": "判定 4 種、全量訂正の対象外、税抜額のみ入金、税率混在の ±1 円境界のケースを、C-01 の両方の期待値付きで作る。\n完了条件：4 ケースの入力データと期待値が確定。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      }
+     ],
+     "swp": 17,
+     "hours": 34
+    },
+    {
+     "key": "E11-S07",
+     "title": "[Story] API-INC-01 月次計算バッチ（calc_incentives：試算・確定）",
+     "body": "照合事務が対象月を計算（試算・再計算）し、条件を満たせば確定する。\n受入条件：\n- 月の形式不正・未来月は M_INC_02、確定済み月は M_INC_03、版なしは M_INC_01\n- 当月の結果を置き換え、奨励金 0 の参加者も通常行・明細行を作る\n- 確定は「月未終了→未ロック日→前月未確定」の順に判定し、該当時は全体ロールバック（M_INC_04）\n- 既存月の結果は確定済みの期として移行",
+     "spec": [
+      "API-INC-01",
+      "INC_CALC_DETAIL 4.1-4.5, 4.7",
+      "INC_FUNCTIONS.md §2.1, §2.5",
+      "D-14",
+      "D-15"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S07-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 奨励金結果の列変更と既存月の期の移行（§6.2-3・D-14 制約）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 3,
+       "why": "既存結果の意味を新モデルに合わせる",
+       "depends_on": [
+        "E11-S01-T02",
+        "E01-S02-T02"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md §6.2-3",
+        "D-14",
+        "D-15"
+       ],
+       "body": "既存月ごとに incentive_periods（finalized）を作り、既存行を kind=normal・source_month=month に設定、UNIQUE (month, participant_id, kind, source_month) と month FK を付与。\n完了条件：移行後に既存月が再計算不可（M_INC_03）。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S07-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] calc_incentives の期の行ロックと事前判定（M_INC_03・M_INC_01）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "期の排他制御",
+       "depends_on": [
+        "E11-S07-T01",
+        "E11-S05-T01",
+        "E01-S03-T01"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.2-4.3"
+       ],
+       "body": "calc_incentives(date, boolean) returns jsonb を作り、期を INSERT…on conflict→FOR UPDATE、finalized は M_INC_03、版なし・段階 0 件は M_INC_01。\n完了条件：同月の同時計算が直列化される。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S07-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 通常行・明細行の保存（当月結果の置換）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 3,
+       "why": "参加者別集計と明細 INSERT",
+       "depends_on": [
+        "E11-S07-T02",
+        "E11-S06-T02",
+        "E11-S05-T03"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.5",
+        "D-14",
+        "D-15"
+       ],
+       "body": "当月の結果・明細・原因を DELETE し、参加者ごとの T・E・件数・R・g・incentive を通常行に、精算分を incentive_result_lines に INSERT。\n完了条件：TC-INC-05 で通常行 1・明細 4 行、奨励金 0 でも行がある。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S07-T04",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 確定条件の判定（3 理由の判定順）と期の確定",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "全体ロールバックと判定順",
+       "depends_on": [
+        "E11-S07-T03"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.7"
+       ],
+       "body": "p_finalize 時に月未終了→未ロック日→前月未確定の順で判定し M_INC_04（理由埋込み）、通れば finalized に更新しサマリー jsonb を返す。\n完了条件：TC-INC-07・07b・07c が再現し、失敗時に試算結果が前回のまま。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S07-T05",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] API-INC-01 Route Handler（month 検証・finalize）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 2,
+       "why": "業務日基準の未来月判定",
+       "depends_on": [
+        "E11-S07-T04",
+        "E01-S05-T01"
+       ],
+       "spec": [
+        "API-INC-01",
+        "INC_CALC_DETAIL 4.1",
+        "INC_FUNCTIONS.md §2.5"
+       ],
+       "body": "month 形式・market_today 基準の未来月で M_INC_02、finalize は === true のみ true、成功は {ok, …サマリー, message}。\n完了条件：API-INC-01 の応答例どおり。",
+       "special": "kannou",
+       "swp_skill": 1,
+       "swp": 1,
+       "final_scope": 1,
+       "final_complexity": 2,
+       "review_reason": "Giữ 1 (2h): Route Handler/filter mỏng, dùng lại api-route-helpers.ts của prototype.",
+       "hours": 2
+      },
+      {
+       "key": "E11-S07-T06",
+       "tracker": "testdesign",
+       "title": "[Test Design] 月次計算・確定のテスト設計（TC-INC-07・07b・07c・08）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "確定条件の境界時刻",
+       "depends_on": [
+        "E11-S07-T04"
+       ],
+       "spec": [
+        "TC-INC-07",
+        "TC-INC-07b",
+        "TC-INC-07c",
+        "TC-INC-08",
+        "INC_CALC_DETAIL 4.7"
+       ],
+       "body": "未ロック日、06-01 01:30／02:00 の境界、前月未確定、同時該当時の判定順、確定済み再計算のケースを作る。\n完了条件：4 ケース＋判定順ケースの期待値が確定。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      }
+     ],
+     "swp": 18,
+     "hours": 36
+    },
+    {
+     "key": "E11-S08",
+     "title": "[Story] 差分行（確定済み期の後発訂正・入金の再計算）",
+     "body": "確定済みの月に後から生じた訂正・入金を、最も早い未確定月に差分行として計上する。\n受入条件：\n- 前に未確定の月がある場合は差分生成をスキップ\n- 確定時の版で再計算し delta = 再計算 − 既計上（マイナスも相殺しない）、delta=0 は行を作らない\n- 原因（訂正 ID・入金 ID）を記録し、同じ原因を二重に計上しない\n- ロック解除日の追加取引の扱い（C-18）を確認",
+     "spec": [
+      "INC_CALC_DETAIL 4.6",
+      "QA-042",
+      "D-15",
+      "C-18"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S08-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 最も早い未確定期の判定（差分生成のスキップ条件）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 3,
+       "why": "未計算月を含む未確定月の定義",
+       "depends_on": [
+        "E11-S07-T02"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.6-1"
+       ],
+       "body": "m より前に取引があり finalized でない月（未計算含む）があれば差分生成をスキップする判定を作る。\n完了条件：04 未確定のとき 05 の計算で差分行が作られない。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 4
+      },
+      {
+       "key": "E11-S08-T02",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 差分原因の抽出と二重計上防止（部分 UNIQUE）",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 2,
+       "complexity": 4,
+       "why": "確定時刻以降の訂正・入金の抽出と既登録原因の除外",
+       "depends_on": [
+        "E11-S08-T01",
+        "E08-S02-T02",
+        "E10-S01-T01",
+        "E08-S02-T07"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.6-2,3",
+        "INC_CALC_DETAIL §6"
+       ],
+       "body": "承認済み訂正（reviewed_at > finalized_at、root_day ∈ P）と後発入金（created_at > finalized_at、for_day ∈ P）を抽出し、既登録の correction_id/payment_id を除く。部分 UNIQUE を付与。\n完了条件：同じ訂正が 2 か月に計上されない。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S08-T03",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] 確定時の版での再計算と差分行・原因行の保存",
+       "role": "BE",
+       "priority": "Critical",
+       "scope": 3,
+       "complexity": 4,
+       "why": "過去月の再計算と既計上額の合算（逆計上）",
+       "depends_on": [
+        "E11-S08-T02",
+        "E11-S07-T03"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL 4.6-4~9",
+        "D-15"
+       ],
+       "body": "原因に関係する参加者を P の通常行の rule_id で再計算し、prior（通常行＋他月の差分行）との差を kind=delta 行・明細・原因（reason 文言）で保存。\n完了条件：TC-INC-13 で delta −220、TC-INC-04（現行設計）で差分行なし。",
+       "special": "kannou",
+       "swp_skill": 8,
+       "swp": 8,
+       "final_scope": 3,
+       "final_complexity": 4,
+       "review_reason": "Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.",
+       "hours": 16
+      },
+      {
+       "key": "E11-S08-T04",
+       "tracker": "investigation",
+       "title": "[Investigation] C-18 奨励金確定済みの月に属する業務日のロック解除と差額計上の確認",
+       "role": "BrSE",
+       "priority": "High",
+       "scope": 1,
+       "complexity": 4,
+       "why": "差分原因が訂正・入金のみで、解除中に追加した取引を拾えない",
+       "depends_on": [],
+       "spec": [
+        "C-18",
+        "INC_CALC_DETAIL 4.6-2",
+        "SCR-029",
+        "D-02"
+       ],
+       "body": "確定済み月の業務日の解除を認めるか、認める場合の差額計上（翌月の差分行）を照合部門長に確認する。\n完了条件：回答を記録し、delta_unlock タスクの要否を確定。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 1,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S08-T05",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] ロック解除日に追加された取引を差分原因に追加（C-18 回答後）",
+       "role": "BE",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 4,
+       "why": "設計外の原因種別の追加。仕様未確定",
+       "depends_on": [
+        "E11-S08-T04",
+        "E11-S08-T03"
+       ],
+       "spec": [
+        "C-18",
+        "INC_CALC_DETAIL 4.6",
+        "D-15"
+       ],
+       "body": "cause_type に trade を追加し、finalized_at 以降に p_day で確定済み期の業務日に記録された取引を原因として抽出する。C-18 で解除不可となれば、確定済み月の解除申請を API-BD-03 で拒否する案に切替える。\n完了条件：解除日の追加取引が翌未確定月の差分行に反映される（または解除が拒否される）。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S08-T06",
+       "tracker": "testdesign",
+       "title": "[Test Design] 差分行のテスト設計（TC-INC-04・13・二重計上）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 4,
+       "why": "確定後変更の時系列が複雑",
+       "depends_on": [
+        "E11-S08-T03"
+       ],
+       "spec": [
+        "TC-INC-04",
+        "TC-INC-13",
+        "INC_CALC_DETAIL 4.6"
+       ],
+       "body": "確定後の訂正（減額）、後発入金で完納化、期日後入金のみ（delta 0）、2 か月連続計算での二重計上防止、前月未確定でのスキップのケースを作る。\n完了条件：時系列付きの入力手順と期待 delta が確定。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      }
+     ],
+     "swp": 28,
+     "hours": 56
+    },
+    {
+     "key": "E11-S09",
+     "title": "[Story] SCR-033 完納奨励金 計算・結果一覧",
+     "body": "対象月を計算・確定し、参加者別の結果を確認する。\n受入条件：\n- 月の状態（未計算／試算／確定）と月初に有効な版のプレビュー\n- settlement のみ計算・確定ボタン、他ロールは閲覧\n- 精算件数・適格金額・取引率・交付率を表示、差分行を区別表示\n- M_INC_01/03/04 を画面に表示",
+     "spec": [
+      "SCR-033",
+      "API-INC-01",
+      "INC_FUNCTIONS.md §2.6"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S09-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-033 結果一覧（月状態・版プレビュー・差分行区別）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "/incentives 改修と列追加",
+       "depends_on": [
+        "E11-S07-T03",
+        "E11-S05-T01",
+        "E01-S06-T01"
+       ],
+       "spec": [
+        "SCR-033"
+       ],
+       "body": "月選択（初期値 前月）、状態表示、A-4 版プレビュー、結果一覧（列追加・差分行の区別）、絞込み、SCR-050 への遷移を実装。\n完了条件：SCR-033 の A・B・C 欄の表示 Event が動作。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E11-S09-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-033 計算・確定操作（確認ダイアログ・エラー表示）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "確定条件の事前表示とロールバック表示",
+       "depends_on": [
+        "E11-S07-T05",
+        "E11-S09-T01"
+       ],
+       "spec": [
+        "SCR-033"
+       ],
+       "body": "計算ボタン、確定ボタン（未ロック日 0・前月確定済みのときのみ）と確認ダイアログ D、M_INC_01/03/04・M_AUTH_02 の表示を実装。\n完了条件：SCR-033 の A-5・A-7・D 欄の Event が動作。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S09-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-033 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "状態×ロールの組合せ",
+       "depends_on": [
+        "E11-S09-T02"
+       ],
+       "spec": [
+        "SCR-033"
+       ],
+       "body": "未計算／試算／確定 × ロール、確定条件の事前表示、他端末確定のケースを作る。\n完了条件：SCR-033 §5 を網羅。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    },
+    {
+     "key": "E11-S10",
+     "title": "[Story] SCR-050 完納奨励金 明細",
+     "body": "1 参加者・1 か月の奨励金の計算根拠を示す。\n受入条件：\n- 計算済みは保存明細を表示し再計算しない、未計算は同じ関数による参考値\n- 精算分ごとの請求（税抜・税込）・期日・期日内／期日後入金・判定（理由別）\n- 取引率・交付率の段階・税係数・端数処理・奨励金と、差分の原因（訂正は SCR-020 へ）",
+     "spec": [
+      "SCR-050",
+      "INC_CALC_DETAIL §6",
+      "PAY_FUNCTIONS.md §2.4"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S10-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-050 明細データ取得（保存明細／未計算時の参考値）",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "保存値と参考値の切替。試作は TS で再計算しており食い違う",
+       "depends_on": [
+        "E11-S07-T03",
+        "E11-S06-T02"
+       ],
+       "spec": [
+        "SCR-050",
+        "INC_FUNCTIONS.md §2.2"
+       ],
+       "body": "/settlements/{id}?tab=incentive で incentive_results/lines を表示、未計算は精算分関数の参考値と「未計算（参考）」表示、版なしは M_INC_01 相当。\n完了条件：試作の TypeScript 再計算を削除し、保存値と画面値が一致。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S10-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-050 計算根拠・判定理由・差分原因の表示",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "表示規則が多い",
+       "depends_on": [
+        "E11-S10-T01",
+        "E11-S08-T03"
+       ],
+       "spec": [
+        "SCR-050"
+       ],
+       "body": "B-4〜B-7（取引率・段階表・税係数・端数）、C-2 の理由別判定（× 一部入金／期日超過／未入金）、D の差分原因とリンクを表示。\n完了条件：SCR-050 §5 の Event が動作。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S10-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-050 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "表示と保存値の一致",
+       "depends_on": [
+        "E11-S10-T01"
+       ],
+       "spec": [
+        "SCR-050"
+       ],
+       "body": "計算済み／未計算／版なし、判定 5 種の表示、差分原因（訂正・入金）のケースを作る。\n完了条件：SCR-050 §5 を網羅。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 8,
+     "hours": 16
+    },
+    {
+     "key": "E11-S11",
+     "title": "[Story] 完納奨励金の受入テストデータと総合検証（TC-INC-01〜03・11〜12）",
+     "body": "質疑書の計算例を税込版・税抜版の両方で検証できるテストデータを用意する。\n受入条件：\n- 共通前提（V1・V2、2027-05、全業務日ロック済み）を投入するスクリプトがある\n- TC-INC-01〜03 は C-01 の両方の期待値、TC-INC-11〜12 は現行設計の期待値で検証できる\n- C-01・C-07 の回答を設計書に反映",
+     "spec": [
+      "INC_CALC_DETAIL §5",
+      "TC-INC-01",
+      "TC-INC-02",
+      "TC-INC-03",
+      "TC-INC-11",
+      "TC-INC-12"
+     ],
+     "tasks": [
+      {
+       "key": "E11-S11-T01",
+       "tracker": "testdesign",
+       "title": "[Test Design] 奨励金テストデータ投入スクリプトの設計（V1/V2・2027-05 前提）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 3,
+       "why": "版・業務日・入金の時系列を再現",
+       "depends_on": [
+        "E11-S07-T03"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL §5"
+       ],
+       "body": "版 V1/V2（API-INC-02/03 経由）、2027-05 の業務日・ロック、参加者 A〜G の取引・入金を投入する手順と SQL を設計する。\n完了条件：任意の TC を単独で再現できる。",
+       "special": "kannou",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 6
+      },
+      {
+       "key": "E11-S11-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] 質疑書例のテスト設計（TC-INC-01〜03・11・12）",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 4,
+       "why": "C-01 未回答のため 2 通りの期待値",
+       "depends_on": [
+        "E11-S11-T01",
+        "E11-S06-T02"
+       ],
+       "spec": [
+        "TC-INC-01",
+        "TC-INC-02",
+        "TC-INC-03",
+        "TC-INC-11",
+        "TC-INC-12",
+        "C-01"
+       ],
+       "body": "例 1〜3 の税抜版（C-01 が税抜の場合）と税込版（現行設計）の期待値を並べ、¥1,937・¥2,090・¥2,200 を確認するケースを作る。\n完了条件：C-01 の回答でどちらを正とするか切り替えられる表になっている。",
+       "special": "kannou",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 2,
+       "final_complexity": 4,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 10
+      },
+      {
+       "key": "E11-S11-T03",
+       "tracker": "documentation",
+       "title": "[Documentation] INC_CALC_DETAIL・INC_RULE_DETAIL の改訂（C-01・C-02・C-07・C-18 回答反映）",
+       "role": "BrSE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 3,
+       "why": "回答待ちの記述を確定させる",
+       "depends_on": [
+        "E11-S06-T03",
+        "E11-S06-T04",
+        "E11-S05-T04",
+        "E11-S08-T04"
+       ],
+       "spec": [
+        "INC_CALC_DETAIL",
+        "INC_RULE_DETAIL",
+        "CONFIRMATION-LIST.md"
+       ],
+       "body": "顧客回答を設計書に反映し、TC-INC の期待値列を一本化、History of change を更新する。\n完了条件：未決事項が 0、改訂版がレビュー済み。",
+       "special": "kannou",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Giữ: rule 完納奨励金 nhiều biến (版・税込・期日・差分), điểm C3/C4 hợp lý; task đã đủ nhỏ (≤10h).",
+       "hours": 4
+      }
+     ],
+     "swp": 10,
+     "hours": 20
+    }
+   ],
+   "swp": 138,
+   "hours": 276,
+   "issue_count": 57
+  },
+  {
+   "key": "E12",
+   "title": "[Epic] 監査ログ",
+   "milestone": "M2",
+   "body": "監査トリガーで記録したログを検索・詳細表示する（auditor・sys_admin・dept_head のみ）。",
+   "spec": [
+    "SCR-039",
+    "SCR-040",
+    "AUD_FUNCTIONS.md",
+    "ADR-009",
+    "log-convention.md",
+    "C-13"
+   ],
+   "stories": [
+    {
+     "key": "E12-S01",
+     "title": "[Story] SCR-039 監査ログ検索",
+     "body": "監査ログを条件で検索する。\n受入条件：\n- 期間・業務日・操作・実行者・対象 ID・参加者で検索、100 件ページング・総件数\n- 対象は監査対象の全表（日本語名）\n- 権限のないロールは M_AUTH_02 のみ表示し照会しない\n- 対象 ID はコード・メールで表示",
+     "spec": [
+      "SCR-039",
+      "AUD_FUNCTIONS.md §2.4",
+      "D-20"
+     ],
+     "tasks": [
+      {
+       "key": "E12-S01-T01",
+       "tracker": "devtask",
+       "team": "backend",
+       "title": "[Dev Task] audit_logs の年次パーティション化（D-20）",
+       "role": "BE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 3,
+       "why": "既存データの移し替えとトリガー・RLS の再設定",
+       "depends_on": [
+        "E01-S03-T04"
+       ],
+       "spec": [
+        "D-20",
+        "AUD_FUNCTIONS.md §2.1-2.3"
+       ],
+       "body": "audit_logs を年次パーティション表に移行し、トリガー・RLS ポリシー・不変トリガーを維持する。\n完了条件：移行前後の件数一致、期間検索でパーティションプルーニングが効く。",
+       "swp_skill": 3,
+       "swp": 3,
+       "final_scope": 2,
+       "final_complexity": 3,
+       "review_reason": "",
+       "hours": 6
+      },
+      {
+       "key": "E12-S01-T02",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-039 検索条件・ページング・表示名解決",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "試作 audit/page.tsx 改修",
+       "depends_on": [
+        "E01-S04-T01",
+        "E01-S06-T04"
+       ],
+       "spec": [
+        "SCR-039",
+        "AUD_FUNCTIONS.md §2.4"
+       ],
+       "body": "検索条件、100 件ページング、対象表の日本語名、表示ページの actor のみ in() 取得、対象 ID のコード／メール表示、権限外の M_AUTH_02 を実装。\n完了条件：SCR-039 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E12-S01-T03",
+       "tracker": "testdesign",
+       "title": "[Test Design] SCR-039 / SCR-040 のテスト設計",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "条件組合せと権限",
+       "depends_on": [
+        "E12-S01-T02"
+       ],
+       "spec": [
+        "SCR-039"
+       ],
+       "body": "条件組合せ、ページング、権限外ロール、全 12 表の対象選択、SCR-040 の変更項目切替・存在しない ID のケースを作る。\n完了条件：SCR-039 §5 を網羅。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 7,
+     "hours": 14
+    },
+    {
+     "key": "E12-S02",
+     "title": "[Story] SCR-040 監査ログ詳細",
+     "body": "1 件の監査ログの変更内容を表示する。\n受入条件：\n- 操作・対象を日本語ラベルで表示、「変更項目のみ表示」切替（既定 ON）\n- 理由・対象画面へのリンク、検索条件を保持して戻る\n- 存在しない ID は権限なしと区別しない案内",
+     "spec": [
+      "SCR-040",
+      "AUD_FUNCTIONS.md §2.5"
+     ],
+     "tasks": [
+      {
+       "key": "E12-S02-T01",
+       "tracker": "devtask",
+       "team": "frontend",
+       "title": "[Dev Task] SCR-040 監査ログ詳細画面",
+       "role": "FE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "値の表示規則と差分表示",
+       "depends_on": [
+        "E12-S01-T02"
+       ],
+       "spec": [
+        "SCR-040"
+       ],
+       "body": "日本語ラベル、変更項目のみ切替、理由 A-7、対象画面リンク A-6、検索条件の復元、A-8 の案内を実装。\n完了条件：SCR-040 §5 の Event が動作。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 2,
+     "hours": 4
+    }
+   ],
+   "swp": 9,
+   "hours": 18,
+   "issue_count": 7
+  },
+  {
+   "key": "E13",
+   "title": "[Epic] 本番環境・データ移行・リリース準備",
+   "milestone": "M4",
+   "body": "Supabase Pro（東京・PITR）と Vercel Pro の本番環境を構築し、試作データの本番移行と総合テスト・運用手順を整えて go-live する。",
+   "spec": [
+    "architecture.md",
+    "ADR-001",
+    "PREMISE G-4",
+    "MARKET_DB_CHANGES.md §6",
+    "C-14",
+    "C-19"
+   ],
+   "stories": [
+    {
+     "key": "E13-S01",
+     "title": "[Story] 本番インフラ構築（Supabase Pro・Vercel Pro）",
+     "body": "本番環境を構築する。\n受入条件：\n- Supabase Pro 東京リージョン・PITR 有効（RPO 15 分）\n- Vercel Pro の本番環境・環境変数・ドメイン\n- クラウド利用規程・プラン（C-14・C-19）の確認済み",
+     "spec": [
+      "architecture.md",
+      "ADR-001",
+      "ADR-013",
+      "PREMISE G-4",
+      "C-14",
+      "C-19"
+     ],
+     "tasks": [
+      {
+       "key": "E13-S01-T01",
+       "tracker": "devtask",
+       "team": "infrastructure",
+       "title": "[Dev Task] 本番 Supabase Pro（東京・PITR・Auth）と Vercel Pro の構築",
+       "role": "INFRA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "プラン設定と Auth・MFA の構成",
+       "depends_on": [
+        "E01-S01-T02"
+       ],
+       "spec": [
+        "architecture.md",
+        "ADR-013",
+        "PREMISE G-4"
+       ],
+       "body": "Pro プロジェクトを作成し PITR、Auth（パスワード 12 文字、TOTP MFA 有効）、max_rows=1000 を設定し、Vercel Pro 本番・環境変数・ドメインを構成する。\n完了条件：本番 URL でログイン画面が表示され、PITR の復元を 1 回試行済み。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      },
+      {
+       "key": "E13-S01-T02",
+       "tracker": "investigation",
+       "title": "[Investigation] C-14・C-19 クラウド利用規程と Supabase プランの確認",
+       "role": "BrSE",
+       "priority": "Medium",
+       "scope": 1,
+       "complexity": 4,
+       "why": "回答次第で構成が変わる",
+       "depends_on": [],
+       "spec": [
+        "C-14",
+        "C-19",
+        "ADR-001"
+       ],
+       "body": "国内保管・再委託の規程制約と、Team 以上の契約予定を情報システム担当に確認する。\n完了条件：回答を記録し、制約があれば構成変更タスクを起票。",
+       "swp_skill": 3,
+       "swp": 2,
+       "final_scope": 1,
+       "final_complexity": 3,
+       "review_reason": "Hạ C4→C3: C-19 (Supabase Pro) đã có hướng trong ADR-013, chỉ còn xác nhận quy định cloud.",
+       "hours": 4
+      }
+     ],
+     "swp": 4,
+     "hours": 8
+    },
+    {
+     "key": "E13-S02",
+     "title": "[Story] 本番データ移行（試作データ→本番）",
+     "body": "試作環境のデータを本番に移行する。\n受入条件：\n- 0001〜最終 migration を本番に適用し、試作データを移行\n- 移行検証 SQL で件数・金額・採番・既存奨励金月が一致\n- 与信枠の値は C-03 の回答どおり",
+     "spec": [
+      "MARKET_DB_CHANGES.md §6",
+      "C-03"
+     ],
+     "tasks": [
+      {
+       "key": "E13-S02-T01",
+       "tracker": "devtask",
+       "team": "infrastructure",
+       "title": "[Dev Task] 本番移行リハーサル（ステージング）と本番実施",
+       "role": "INFRA",
+       "priority": "High",
+       "scope": 4,
+       "complexity": 3,
+       "why": "全 migration と既存データ変換の通し実行",
+       "depends_on": [
+        "E01-S02-T05",
+        "E11-S07-T01",
+        "E06-S01-T01",
+        "E01-S03-T05",
+        "E01-S04-T02",
+        "E06-S01-T07"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md §6",
+        "C-03"
+       ],
+       "body": "試作データのダンプをステージングで通し移行し所要時間を計測、手順書どおりに本番を実施する。\n完了条件：mig_td の検証 SQL がすべて一致。",
+       "swp_skill": 8,
+       "swp": 8,
+       "final_scope": 4,
+       "final_complexity": 3,
+       "review_reason": "Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.",
+       "hours": 16
+      },
+      {
+       "key": "E13-S02-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] 本番移行後の検証項目設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 2,
+       "complexity": 2,
+       "why": "移行検証と切戻し判断",
+       "depends_on": [
+        "E01-S02-T06"
+       ],
+       "spec": [
+        "MARKET_DB_CHANGES.md §6"
+       ],
+       "body": "移行後に確認する件数・金額・権限・RLS・ログインの項目と、切戻し判断基準を作る。\n完了条件：チェックリストがレビュー済み。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 10,
+     "hours": 20
+    },
+    {
+     "key": "E13-S03",
+     "title": "[Story] 総合テスト・運用準備",
+     "body": "業務の 1 日・1 か月を通しで検証し、運用手順を整える。\n受入条件：\n- 受付→目利き→公開→相対→引渡し→ロック→訂正→入金→奨励金確定の通しシナリオが緑\n- 一覧・CSV・与信判定が性能目標（NFR）を満たす\n- 業務日ロック解除・規程起票承認の運用手順書がある",
+     "spec": [
+      "architecture.md",
+      "NFR-004",
+      "NFR-005"
+     ],
+     "tasks": [
+      {
+       "key": "E13-S03-T01",
+       "tracker": "testdesign",
+       "title": "[Test Design] 業務通しシナリオ（1 日・1 か月）のテスト設計",
+       "role": "QA",
+       "priority": "High",
+       "scope": 4,
+       "complexity": 3,
+       "why": "全モジュール横断",
+       "depends_on": [
+        "E11-S07-T04",
+        "E09-S01-T01",
+        "E08-S02-T02",
+        "E08-S02-T07"
+       ],
+       "spec": [
+        "SCR-012",
+        "SCR-017",
+        "SCR-026",
+        "SCR-029",
+        "SCR-024",
+        "SCR-049",
+        "SCR-033"
+       ],
+       "body": "1 日の流れと月末の計算・確定、確定後の訂正→翌月差分までの通しシナリオを作る。\n完了条件：シナリオと期待値がレビュー済み。",
+       "swp_skill": 8,
+       "swp": 8,
+       "final_scope": 4,
+       "final_complexity": 3,
+       "review_reason": "Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau.",
+       "hours": 16
+      },
+      {
+       "key": "E13-S03-T02",
+       "tracker": "testdesign",
+       "title": "[Test Design] 性能テスト設計（一覧・CSV・与信判定）",
+       "role": "QA",
+       "priority": "Medium",
+       "scope": 3,
+       "complexity": 3,
+       "why": "データ量想定と p95",
+       "depends_on": [
+        "E06-S01-T03",
+        "E06-S06-T01"
+       ],
+       "spec": [
+        "NFR-004",
+        "NFR-005",
+        "D-20"
+       ],
+       "body": "1 年分の取引量で一覧・CSV・buyer_outstanding・calc_incentives の応答時間を測る手順と目標値を作る。\n完了条件：計測手順と合否基準が確定。",
+       "swp_skill": 5,
+       "swp": 5,
+       "final_scope": 3,
+       "final_complexity": 3,
+       "review_reason": "Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm.",
+       "hours": 10
+      },
+      {
+       "key": "E13-S03-T03",
+       "tracker": "documentation",
+       "title": "[Documentation] 運用手順書（業務日ロック解除・規程版起票承認・奨励金確定）",
+       "role": "BrSE",
+       "priority": "Medium",
+       "scope": 2,
+       "complexity": 2,
+       "why": "既存設計から手順化",
+       "depends_on": [
+        "E09-S03-T04",
+        "E11-S04-T02",
+        "E11-S09-T02"
+       ],
+       "spec": [
+        "SCR-029",
+        "SCR-034",
+        "SCR-033"
+       ],
+       "body": "照合事務・照合部門長・ルール管理者向けに、ロック解除、規程の起票・承認・ロールバック、奨励金の計算・確定の手順を書く。\n完了条件：各ロールの担当者レビュー済み。",
+       "swp_skill": 2,
+       "swp": 2,
+       "final_scope": 2,
+       "final_complexity": 2,
+       "review_reason": "",
+       "hours": 4
+      }
+     ],
+     "swp": 15,
+     "hours": 30
+    }
+   ],
+   "swp": 29,
+   "hours": 58,
+   "issue_count": 11
+  }
+ ],
+ "hours_per_swp": 2
+}

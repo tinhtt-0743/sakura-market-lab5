@@ -1,0 +1,28 @@
+# Sprint 1 (2026-11-30 〜 2026-12-11) — giả lập kết quả thực tế.
+# status theo workflow guideline; spent = Spent time (h); closed_on = ngày đóng issue.
+# Các độ lệch cố ý (dùng cho progress-report): backfill trễ 2 ngày, C-01/C-02 khách chưa trả lời,
+# 1 task FE bị Technical Review Failed, chuỗi migration BE dồn sang cuối sprint.
+E01-S01-T01: {status: Closed, spent: 2, closed_on: 2026-11-30}
+E01-S01-T02: {status: Closed, spent: 5, closed_on: 2026-12-01}
+E01-S01-T03: {status: Closed, spent: 4, closed_on: 2026-12-01}
+E13-S01-T01: {status: Closed, spent: 6, closed_on: 2026-12-03, note: "C-19 未回答のため Pro 前提で構築（ADR-013）。1 日遅れ"}
+E01-S02-T01: {status: Closed, spent: 6, closed_on: 2026-12-01}
+E01-S02-T02: {status: Closed, spent: 5, closed_on: 2026-12-02}
+E01-S02-T03: {status: Closed, spent: 7, closed_on: 2026-12-03}
+E01-S02-T04: {status: Closed, spent: 22, closed_on: 2026-12-10, note: "荷主の暫定登録ルールが不明確で BrSE 確認待ち 1.5 日。見積 16h → 実績 22h"}
+E01-S02-T05: {status: In Review, spent: 9, note: "T04 の遅れで 12-10 着手。PR レビュー中"}
+E01-S03-T01: {status: In Progress, spent: 3}
+E01-S03-T02: {status: In Progress, spent: 2}
+E01-S05-T02: {status: Closed, spent: 2, closed_on: 2026-12-01}
+E01-S06-T03: {status: Closed, spent: 3, closed_on: 2026-12-02}
+E01-S06-T04: {status: Closed, spent: 2, closed_on: 2026-12-02}
+E01-S06-T01: {status: Closed, spent: 6, closed_on: 2026-12-03, note: "業務日 5 状態の表示漏れで Technical Review Failed → 修正"}
+E04-S02-T01: {status: In Progress, spent: 2}
+E01-S02-T06: {status: Closed, spent: 6, closed_on: 2026-12-03}
+E01-S06-T05: {status: Closed, spent: 4, closed_on: 2026-12-04}
+E13-S02-T02: {status: Closed, spent: 4, closed_on: 2026-12-04}
+E11-S06-T03: {status: In Progress, spent: 4, note: "C-01 質問送付 11-30。顧客回答待ち（期限 12-18 で再依頼）"}
+E06-S01-T07: {status: Closed, spent: 5, closed_on: 2026-12-04, note: "C-03・C-04 回答済み：試作の 1 日上限を与信枠の初期値に移行"}
+E11-S05-T04: {status: Closed, spent: 4, closed_on: 2026-12-07, note: "C-07 回答：月初発効のみ（設計どおり）"}
+E02-S02-T03: {status: In Progress, spent: 3, note: "C-17 顧客はメール認証を希望（QA-012-b）、当社案は TOTP。12-16 定例で決定予定"}
+E04-S04-T03: {status: Closed, spent: 3, closed_on: 2026-12-04, note: "C-05 当社案の状態遷移表で合意"}

@@ -1,0 +1,177 @@
+# LAB-4 詳細設計 → LAB-5 バックログ化で見つかった spec の欠落・矛盾、issue 化しなかった範囲、LAB-4 からの変更
+gaps:
+  - spec: "system-design/database-design/MARKET_DB_CHANGES.md:58 (D-21) / accounts/ACC_FUNCTIONS.md:146,151"
+    gap: "D-21 は account_type の CHECK を `staff/participant` と書きながら、同じ行の制約式と ACC_FUNCTIONS・D-35・RLS 表 §3 は `external` を使っている"
+    handling: fixed-design
+    note: "`staff/external` に統一（ACC_FUNCTIONS・D-35・RLS §3 の 3 か所が external）。D-21 の記載を修正"
+    task_key: E02-S02-T01
+  - spec: "_common/adr/ADR-014-market-rules-configurable-vs-fixed-boundary.md:31 / MARKET_DB_CHANGES.md:40 (D-03)"
+    gap: "ADR-014 は資格の有効期限を `participants.expires_on` としているが、D-03・SCR-047・PRT_SET_STATUS は `valid_to`"
+    handling: fixed-design
+    note: "`valid_to` を正とし ADR-014 の列名を修正"
+    task_key: E04-S04-T01
+  - spec: "MARKET_DB_CHANGES.md §5 U-4 (:157) / MARKET_DB_CHANGES.md:66 (D-29)"
+    gap: "U-4 は daily_reconciliation_snapshots・incentive_result_lines・incentive_delta_causes にも audit_row を付けるとし、D-29 は「計算結果のため対象外」としている"
+    handling: fixed-design
+    note: "後から改訂された D-29（v0.3.0）を採用。計算結果表は再計算で DELETE＋INSERT されるため監査対象外とし、期（incentive_periods）の状態変化で追跡する"
+    task_key: E01-S03-T04
+  - spec: "reconciliation/SCR-029_SPEC.md §6 記録可能操作表 6 行目 / _common/common-spec.md §1"
+    gap: "引渡し記録の画面 ID が SCR-025（状況ボード）になっている。記録画面は SCR-026（common-spec §1 の記録系画面一覧とも不一致）"
+    handling: fixed-design
+    note: "SCR-026 として実装（記録先業務日セレクタの対象画面）"
+    task_key: E01-S06-T02
+  - spec: "incentives/INC_CALC_DETAIL.md 4.6-2・§6 incentive_delta_causes CHECK / CONFIRMATION-LIST C-18 / reconciliation/SCR-029"
+    gap: "C-18 は確定済み月の業務日のロック解除を認め差額を翌月計上と想定するが、差分原因の抽出は承認済み訂正と後発入金のみ。解除中に p_day で追加された取引は差分行に反映されない"
+    handling: clarify-issue
+    note: "C-18 の回答待ち。認める場合は cause_type に trade を追加（E11-S08-T05）、認めない場合は確定済み月の解除申請を拒否する"
+    task_key: E11-S08-T04
+  - spec: "CONFIRMATION-LIST C-01 / ADR-012 / INC_CALC_DETAIL §5 TC-INC-01〜04・09"
+    gap: "完納を税込精算額で判定するのは弊社解釈。質疑書の計算例は税抜で、回答次第で TC-INC の期待値が全面的に変わる"
+    handling: clarify-issue
+    note: "判定基準は 1 か所で切り替えられる実装にし（E11-S06-T02）、テスト設計は両方の期待値を持つ（E11-S11-T02）"
+    task_key: E11-S06-T03
+  - spec: "CONFIRMATION-LIST C-02 / INC_CALC_DETAIL §6 未決事項 / common-spec §3"
+    gap: "税額の端数処理単位（精算分×税率ごとの切捨て）が会計システムと一致するか未確認"
+    handling: clarify-issue
+    note: "暫定は設計どおり。精算分関数（E01-S07-T02）に影響"
+    task_key: E11-S06-T04
+  - spec: "CONFIRMATION-LIST C-07 / INC_RULE_DETAIL §5 / INC_CALC_DETAIL TC-INC-03 注"
+    gap: "質疑書例 3 は月中（05-15）発効だが、設計は月初発効のみ（M_INC_07・DB CHECK）で 5 月分は 05-01 の版"
+    handling: clarify-issue
+    note: "暫定は設計どおり。異なる回答なら版選択と DB CHECK の改修"
+    task_key: E11-S05-T04
+  - spec: "CONFIRMATION-LIST C-03・C-04 / MARKET_DB_CHANGES §6.2-5 / D-12 / D-30"
+    gap: "試作の「1 日の購入上限」をそのまま与信枠（未払残高の上限）に引き継ぐため値の意味が変わる。取引金額の円未満端数（切捨て）も未確認"
+    handling: clarify-issue
+    note: "本番移行（E13-S02-T01）はこの回答に依存"
+    task_key: E06-S01-T07
+  - spec: "CONFIRMATION-LIST C-05 / participants/SCR-047_SPEC.md §6 表 0・表 1 / PREMISE QA-059"
+    gap: "参加資格の 4 保存状態＋期限切れ導出は弊社解釈（要件定義時に顧客確認とされている）"
+    handling: clarify-issue
+    note: "暫定は設計どおり実装"
+    task_key: E04-S04-T03
+  - spec: "CONFIRMATION-LIST C-17 / ADR-013 / D-35 / PREMISE §3（SCR-002 は後続）"
+    gap: "外部アカウントは aal2 必須だが、MFA 登録画面 SCR-002 と外部アカウントの作成・参加者紐づけ API が未設計。本版では外部アカウントが実質的に利用できない"
+    handling: clarify-issue
+    note: "RLS・aal2 判定は先行実装（ADR-011 の前提）。発行手段は C-17 と合わせて確認"
+    task_key: E02-S02-T03
+  - spec: "CONFIRMATION-LIST C-14・C-19 / ADR-001 / ADR-013"
+    gap: "クラウド利用規程・Supabase プラン（Pro 前提、Password Verification Hook 不使用）が未回答"
+    handling: clarify-issue
+    note: "本番構築（E13-S01-T01）の前提"
+    task_key: E13-S01-T02
+  - spec: "MARKET_DB_CHANGES.md:57 (D-20) / trades/TRD_FUNCTIONS.md §2.7"
+    gap: "buyer_outstanding の集計範囲と p95 は「レビュー指摘対応で追跡」のまま目標値がない"
+    handling: assumption
+    note: "全期間の未完納精算分を集計する前提で実装し、1 年分データで計測（E06-S01-T03、E13-S03-T02）"
+    task_key: E06-S01-T03
+  - spec: "incentives/INC_CALC_DETAIL.md §5 TC-INC-07b / MARKET_DB_CHANGES D-08 market_calendar / README §7.1 FT-051"
+    gap: "TC-INC-07b は休市日（業務日なし）を前提にするが、市場カレンダーの画面・保守機能は範囲外"
+    handling: assumption
+    note: "テストデータ投入スクリプトで market_calendar・business_days を直接作る"
+    task_key: E11-S11-T01
+  - spec: "lots/SCR-012_SPEC.md / CONFIRMATION-LIST C-06"
+    gap: "受付票の様式（敬称・和暦・ロゴ）が未指定"
+    handling: assumption
+    note: "必要項目のみの簡易様式でブラウザ印刷。様式確定後に差し替え"
+    task_key: E05-S01-T03
+  - spec: "incentives/INC_RULE_DETAIL.md §5【要件との差分】"
+    gap: "state-models §6 の草案保存・差戻し・発効前取消を持たない（却下→再起票、同日ロールバック版で代替）"
+    handling: leave-open
+    note: "設計どおり。要否は後続フェーズで確認（新たな issue は作らない）"
+  - spec: "incentives/INC_CALC_DETAIL.md 4.6-2(b) / MARKET_DB_CHANGES D-06 / CONFIRMATION-LIST C-12"
+    gap: "後発入金は差分原因になるが、入金の誤登録を打ち消す手段（reversal）が範囲外。誤入力が奨励金に残る"
+    handling: leave-open
+    note: "C-12 の回答待ち。本版は運用（監査ログ＋手動是正）で対応"
+  - spec: "accounts/SCR-006_SPEC.md §6 #4 / CONFIRMATION-LIST C-13"
+    gap: "職員メールアドレスの社内公開範囲が未決"
+    handling: leave-open
+    note: "現状維持（社内職員は参照可）で実装。回答で RLS を調整"
+  - spec: "reconciliation/SCR-029_SPEC.md / CONFIRMATION-LIST C-11 / D-28"
+    gap: "ロック時の売れ残りロットの持越し・返品・廃棄の運用が未定義（表示のみ）"
+    handling: leave-open
+    note: "本版は導出表示のみ（E09-S03-T03）。処理は FT-053（後続）"
+
+not_issued:
+  - spec: "README §7.1 FT-014 ロット属性の調整"
+    reason: "LAB-4 範囲外（試作に画面なし・詳細設計なし）"
+  - spec: "README §7.1 FT-031 精算書・請求書（インボイス）発行"
+    reason: "LAB-4 範囲外。QA-028/029・C-01/C-02 待ち"
+  - spec: "README §7.1 FT-032 市場手数料（委託手数料・場内使用料）"
+    reason: "LAB-4 範囲外。QA-030 待ち（精算・完納・奨励金に影響するため回答後に再見積り）"
+  - spec: "README §7.1 FT-037 通知設定（D-04 notifications 系）"
+    reason: "LAB-4 範囲外。表は予約のみで画面なし"
+  - spec: "README §7.1 FT-038 日次帳票 RPT-01..09"
+    reason: "LAB-4 範囲外（must だが詳細設計なし）。照合表・trade_totals は本バックログで用意済み"
+  - spec: "README §7.1 FT-039 月次帳票 RPT-10..12"
+    reason: "LAB-4 範囲外。FT-038 の後"
+  - spec: "README §7.1 FT-041 KPI 計測データ"
+    reason: "LAB-4 範囲外。QA-032 待ち"
+  - spec: "README §7.1 FT-050 品目・単位・荷主マスタ"
+    reason: "LAB-4 範囲外。products.tax_rate・shippers の列/表は E01 で作るが保守画面は作らない"
+  - spec: "README §7.1 FT-051 市場カレンダー・休市日"
+    reason: "LAB-4 範囲外。02:00 境界のみ実装（E01-S03-T02）"
+  - spec: "PREMISE §3 の LAB-1 残り 23 画面（SCR-002/003/046 MFA・パスワード・PIN、005/036 通知、011 外部マイページ、030/031 紛争、032 会計データ出力、035、038、041/042 オフライン、043–045・051 マスタ）"
+    reason: "LAB-4 の詳細設計対象外"
+  - spec: "MARKET_DB_CHANGES D-04・D-06・D-07・D-09・D-10・D-11（区分「範囲外」）"
+    reason: "28 画面では使わない表（通知、入金取込、会計出力バッチ、添付、売れ残り処理・紛争、下書き）"
+  - spec: "participants/SCR-009 §6 編集・FT-005/006 参加者の申請・審査・登録"
+    reason: "後続フェーズ持越し（API ID 未採番）"
+  - spec: "accounts/SCR-006・SCR-007 後続持越し：アカウント停止・再開・ロック解除、外部アカウント作成・参加者紐づけ"
+    reason: "後続フェーズ持越し（API ID 未採番）。発行手段は E02-S02-T03 で確認"
+  - spec: "lots/SCR-014_SPEC.md D 欄 売れ残り・不落処理（FT-053）、deliveries SCR-027 引渡し例外"
+    reason: "後続フェーズ持越し（試作・API なし）"
+  - spec: "payments/SCR-049 CSV 一括取込・入金誤登録の訂正（QA-035、C-12）"
+    reason: "後続フェーズ持越し"
+  - spec: "trades/SCR-017 大口取引の二者確認（QA-034）・下書き/オフライン仮登録（QA-006-b、SCR-041）"
+    reason: "将来の設定項目として本版対象外"
+  - spec: "帳票 取引票・引渡し票・PDF 化（QA-016、C-06）"
+    reason: "本版は受付票のブラウザ印刷のみ"
+  - spec: "incentives 奨励金の支払・相殺、精算書発行（INC_CALC_DETAIL §6「本関数が行わないこと」）"
+    reason: "会計システム側の処理"
+  - spec: "specs/ai-assets/・_templates/・_common/*.py・wireframes/*.css|*.sh・AI-report.md"
+    reason: "内部資料・ツール（開発対象外）"
+
+premise_changes:
+  - spec: "system-design/database-design/MARKET_DB_CHANGES.md:58 (D-21)"
+    change: modify
+    before: "account_type CHECK `staff/participant`"
+    after: "account_type CHECK `staff/external`"
+    why: "同じ行の制約式・ACC_FUNCTIONS.md:146・D-35・RLS 表 §3 が external を使用"
+    affected: [E02-S02-T01, E01-S04-T02]
+  - spec: "_common/adr/ADR-014-market-rules-configurable-vs-fixed-boundary.md:31"
+    change: modify
+    before: "資格の有効期限 `participants.expires_on`"
+    after: "`participants.valid_to`（D-03）"
+    why: "D-03・SCR-047・PRT_SET_STATUS_DETAIL・PRT_QUALIFICATION_CHECK が valid_to"
+    affected: [E04-S01-T01, E04-S04-T01]
+  - spec: "MARKET_DB_CHANGES.md §5 U-4 (:157)"
+    change: modify
+    before: "スナップショット・奨励金明細・差分原因にも audit_row トリガー"
+    after: "D-29 どおり計算結果表（daily_reconciliation_snapshots・incentive_result_lines・incentive_delta_causes）は対象外"
+    why: "U-4 と D-29（MARKET_DB_CHANGES.md:66）が矛盾。再計算で DELETE＋INSERT する表を監査すると無意味なログが大量に出る"
+    affected: [E01-S03-T04]
+  - spec: "incentives/INC_CALC_DETAIL.md 4.6-2・§6 incentive_delta_causes（cause_type in correction/payment）"
+    change: add
+    before: "差分原因は承認済み訂正と後発入金の 2 種"
+    after: "C-18 で確定済み月の解除を認める場合、解除中に記録された取引を cause_type=trade として追加"
+    why: "C-18 の想定（解除可・差額は翌月）を満たすには、解除日の追加取引を差分に拾う必要がある"
+    affected: [E11-S08-T04, E11-S08-T05]
+  - spec: "incentives/INC_FUNCTIONS.md §2.2 incentive_units（単一関数）"
+    change: modify
+    before: "精算分・期日・入金・完納判定を 1 関数で提供し、buyer_outstanding・SCR-048・SCR-050 が流用"
+    after: "精算分の税抜・税込請求（帰属業務日）を基盤（E01-S07, R1）に、期日・完納判定を奨励金（E11-S06, R3）に分割"
+    why: "R1 の相対取引の与信警告（TRD_CONFIRM_DETAIL 4.5）が税込請求を必要とし、奨励金（R3）の完成を待てない"
+    affected: [E01-S07-T01, E01-S07-T02, E06-S01-T03, E11-S06-T01, E11-S06-T02]
+  - spec: "MARKET_DB_CHANGES.md §6.1（1 系列の順序で適用）"
+    change: modify
+    before: "§6.1 手順 1〜14 を一度に順番どおり適用"
+    after: "奨励金固有の手順（§6.2-2・§6.2-3、手順 6 の incentive_results UNIQUE・month FK・rate drop）を R3 の migration（E11-S01、E11-S07-T01）に分離。列追加（手順 4）は R1 で先行"
+    why: "リリースを R1〜R3 に分けるため。列は NULL 可で先に足しておけば試作の奨励金機能は R3 まで動く"
+    affected: [E01-S02-T03, E01-S02-T05, E11-S01-T01, E11-S01-T02, E11-S07-T01, E13-S02-T01]
+  - spec: "reconciliation/SCR-029_SPEC.md §6 記録可能操作表 6 行目"
+    change: modify
+    before: "引渡し記録 SCR-025"
+    after: "引渡し記録 SCR-026"
+    why: "SCR-025 は状況ボード。common-spec §1 の記録系画面一覧も SCR-026"
+    affected: [E01-S06-T02, E07-S03-T01]
