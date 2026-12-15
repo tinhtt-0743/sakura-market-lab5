@@ -6,7 +6,7 @@
 | 期間（模擬） | **2026-11-30（月）〜 2026-12-11（金）**（10 営業日） |
 | 報告日 | 2026-12-11 |
 | GitHub Project | https://github.com/users/tinhtt-0743/projects/1 |
-| 計画全体 | 7 Sprint（〜2027-03-05）、4 マイルストーン：R1 取引コア 2027-01-14 / R2 締め・訂正・監査 01-22 / R3 精算・完納奨励金 02-15 / R4 本番移行 02-23 |
+| 計画全体 | 7 Sprint（〜2027-03-05）、4 マイルストーン（社内目標日、12-11 再計画後）：R1 取引コア 2027-01-19 / R2 締め・訂正・監査 01-27 / R3 精算・完納奨励金 02-26 / R4 本番移行 03-02 |
 
 > 本報告は演習用の模擬スプリントです。数値は `backlog/sprint1-simulation.yaml` の模擬実績から集計しています。
 
@@ -15,7 +15,8 @@
 - Sprint 1 の計画 **24 タスク・63 SWP** のうち **18 タスク・44 SWP（70%）が完了**しました。
 - 遅れの主因は DB 移行のバックフィル [#10](https://github.com/tinhtt-0743/sakura-market-lab5/issues/10) です。荷主の暫定登録ルールが不明確で 1.5 日停止し、見積 16h に対して実績 22h でした。後続の制約付与 [#11](https://github.com/tinhtt-0743/sakura-market-lab5/issues/11) と共通ヘルパ [#14](https://github.com/tinhtt-0743/sakura-market-lab5/issues/14)・[#15](https://github.com/tinhtt-0743/sakura-market-lab5/issues/15) が Sprint 2 に持ち越しです。
 - 顧客確認 6 件（C-01・C-03・C-04・C-05・C-07・C-17）のうち 4 件が回答済みです。**C-01（完納判定の税込／税抜）は未回答**で、R3 のクリティカルパス上にあります。
-- マイルストーン R1（2027-01-14）は現時点で **達成見込み**です。持ち越し 19 SWP は Sprint 2 の計画 94 SWP に追加しますが、BE の負荷調整が必要です（§4 R-2）。
+- Sprint 2 以降を**再計画**しました（§5）。持ち越し（残作業 15h）を Sprint 2 初日に優先着手とし、開発チームの休日（1/1、旧正月）を稼働から差し引きました。
+- その結果、マイルストーンは **R1 01-14 → 01-19（3 営業日後ろ倒し）**、R2 01-22 → 01-27、**R3 02-15 → 02-26（旧正月の影響）**、R4 02-23 → 03-02 となります。12-21 の定例でご説明し、お約束日をご相談します（§4 R-8）。
 
 ## 2. ステータス別（Sprint 1 のタスク）
 
@@ -65,10 +66,26 @@
 | # | リスク | 関連 Issue | 影響する MS | 可能性・影響 | トリガー | 対応 | 担当・期限 |
 |---|---|---|---|---|---|---|---|
 | R-1 | **C-01 完納判定（税込／税抜）が未回答**。回答次第で完納判定とテスト期待値（TC-INC 全件）が変わる | [#202](https://github.com/tinhtt-0743/sakura-market-lab5/issues/202) → [#201](https://github.com/tinhtt-0743/sakura-market-lab5/issues/201), [#229](https://github.com/tinhtt-0743/sakura-market-lab5/issues/229) | **R3**（02-15） | 高・高 | 12-18 までに回答なし → 12-21 の定例で判断 | 判定基準を 1 か所で切り替える実装とし、テスト設計は両方の期待値を準備します。12-18 を回答期限として再依頼します。期限を過ぎた場合は税込を暫定採用し、変更時は Change Request（影響：約 2 日） | BrSE1・12-18 |
-| R-2 | BE の持ち越し 11 SWP で Sprint 2 の BE が過負荷（BE1 は計画だけで 60h／60h） | [#11](https://github.com/tinhtt-0743/sakura-market-lab5/issues/11), [#14](https://github.com/tinhtt-0743/sakura-market-lab5/issues/14), [#15](https://github.com/tinhtt-0743/sakura-market-lab5/issues/15) | **R1**（01-14） | 高・中 | Sprint 2 の 5 日目時点で BE の残が計画線より 8h 以上多い | FE2 を RLS テスト・Route Handler の補助に回します（Sprint 2 の FE 負荷は 26h／120h）。Low 優先の BE タスクを Sprint 3 へ移します | PL・12-14 Sprint 2 計画時 |
+| R-2 | BE の持ち越しで Sprint 2 の BE が高負荷（BE1 は持ち越し込みで 56h／60h、Sprint 3 は 54h／54h） | [#11](https://github.com/tinhtt-0743/sakura-market-lab5/issues/11), [#14](https://github.com/tinhtt-0743/sakura-market-lab5/issues/14), [#15](https://github.com/tinhtt-0743/sakura-market-lab5/issues/15) | **R1**（01-14） | 高・中 | Sprint 2 の 5 日目時点で BE の残が計画線より 8h 以上多い | FE2 を RLS テスト・Route Handler の補助に回します（Sprint 2 の FE 負荷は 24h／120h）。Low 優先の BE タスクを Sprint 3 へ移します | PL・12-14 Sprint 2 計画時 |
 | R-3 | C-17 外部アカウントの二段階認証が未決（顧客はメール、当社案は TOTP）。登録画面 SCR-002 は未設計 | [#48](https://github.com/tinhtt-0743/sakura-market-lab5/issues/48), [#46](https://github.com/tinhtt-0743/sakura-market-lab5/issues/46) | **R1** | 中・中 | 12-16 定例で決まらない | 決定までは aal2 判定を先行実装します。メール方式の場合は Change Request を起票します | BrSE1・12-16 |
 | R-4 | 日次帳票 FT-038（must）が詳細設計の範囲外で、バックログに未登録 | — | **R1/R2 受入** | 高・中 | — （既に顕在化） | Sprint 2 で設計スパイクを行い、Story を起票して再見積します。R2 に入らない場合は顧客と受入範囲を調整します | BrSE1・PL・12-25 |
 | R-5 | 見積に対して実績がやや多い（Sprint 1 で +9%。母数 18 件、外れ値 1 件） | 全体 | **R3・R4** | 中・中 | Sprint 2 も +10% を超える | Sprint 2 の実績で見積を見直し、マイルストーンへの影響があれば 12-25 にご報告します | PL・12-25 |
 | R-6 | 顧客側の年末年始休み（12/29〜1/3）で回答・確認が止まる | [#203](https://github.com/tinhtt-0743/sakura-market-lab5/issues/203)（C-02）, [#216](https://github.com/tinhtt-0743/sakura-market-lab5/issues/216)（C-18） | **R3** | 高・中 | 12-25 時点で未回答の質問が残る | 年内に回答が必要な質問を 12-18 までに前倒しで送付します | BrSE1・12-18 |
-| R-7 | **開発チームの旧正月休み（2027-02-06 前後、約 5 営業日）**。Sprint 5・6 の稼働が減り、R3 直前の QA が詰まる（QA1 の Sprint 6 計画 52h に対し稼働は約 42h） | [#174](https://github.com/tinhtt-0743/sakura-market-lab5/issues/174) のテスト設計 | **R3**（02-15） | 高・高 | 社内の休暇日程確定時（12 月末） | R3 向けテスト設計の一部を Sprint 4・5 に前倒しし、FE 1 名が QA を補助します。それでも不足する場合は R3 を Sprint 6 末（02-19）とするようご相談します | PL・12-28 |
-| R-8 | マイルストーン日付にバッファがない（各 MS の最終タスク期日 ＝ MS 日付） | — | **R1〜R4** | 中・高 | どのタスクでも 1 日遅延 | 社内目標日（現 MS 日付）と顧客へのお約束日を分け、お約束日は各 MS ＋1 週とすることを 12-21 の定例でご相談します | PL・12-21 |
+| R-7 | 開発チームの旧正月休み（02-04〜02-10 を想定、5 営業日）。再計画に織り込み済みで、R3 は 02-26 に移動。休暇が想定より長い場合はさらに遅れる。FE が担当する R3 向けテスト設計 7 件の品質 | [#174](https://github.com/tinhtt-0743/sakura-market-lab5/issues/174) のテスト設計 | **R3**（02-26） | 中・高 | 社内の休暇日程の確定（12 月末） | 休暇確定後に再計画を更新します。FE 担当分のテスト設計は QA1 がレビューします | PL・12-28 |
+| R-8 | 社内目標日にバッファがない（各 MS の最終タスク期日 ＝ MS 日付） | — | **R1〜R4** | 中・高 | どのタスクでも 1 日遅延 | お約束日は社内目標日 ＋1 週（R1 01-26 / R2 02-03 / R3 03-05 / R4 03-09）とすることを 12-21 の定例でご相談します | PL・12-21 |
+
+## 5. 再計画（2026-12-11）
+
+| | 当初計画 | 再計画 | 理由 |
+|---|---|---|---|
+| Sprint 1 | 63 SWP | 63 SWP（変更なし） | 実施済み |
+| Sprint 2 | 94 SWP | 85 SWP ＋ 持ち越し 15h | 持ち越しを初日に優先 |
+| Sprint 3（9 営業日） | 96 SWP | 63 SWP | 1/1 休日。BE の直列依存 |
+| Sprint 4 | 102 SWP | 108 SWP | |
+| Sprint 5（8 営業日） | 95 SWP | 89 SWP | 旧正月（02-04・05） |
+| Sprint 6（7 営業日） | 31 SWP | 45 SWP | 旧正月（02-08〜10） |
+| Sprint 7 | 5 SWP | 33 SWP | R3・R4 の残作業 |
+| 合計 | 486 SWP | 486 SWP | 範囲・見積は変更なし |
+
+- 担当の変更：R3 向けのテスト設計 7 件を FE1・FE2 が担当します（QA1 の負荷平準化。QA1 がレビュー）。
+- 計画の算出：`scripts/plan-sprints.py`（休日・持ち越しを反映）、結果は `backlog/sprint-plan.json`、GitHub Project の Target Version・Start/Due Date・想定担当に反映済みです。

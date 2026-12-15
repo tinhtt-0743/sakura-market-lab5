@@ -3,7 +3,9 @@
 issue, and fill Status / Target Version / Priority / Estimated time / Spent time /
 Start-Due Date / Story Point (= reviewed SWP) / 想定担当. Needs the `project` token scope."""
 import json
+import os
 import time
+from pathlib import Path
 
 import yaml
 
@@ -91,15 +93,18 @@ def set_values(project, item_id, values):
         graphql("mutation{" + " ".join(parts) + "}")
 
 
-def main():
-    scored = json.loads((ROOT / "backlog" / "backlog-scored.json").read_text(encoding="utf-8"))
-    plan = json.loads((ROOT / "backlog" / "sprint-plan.json").read_text(encoding="utf-8"))
-    sim = yaml.safe_load((ROOT / "backlog" / "sprint1-simulation.yaml").read_text(encoding="utf-8")) or {}
-    state = load_state()
-    project = ensure_project(state, plan)
-    items = state.setdefault("items", {})
+PRIO_ORDER = ["Critical", "High", "Medium", "Low"]
+
+
+def top_priority(prios):
+    return min(prios, key=lambda p: PRIO_ORDER.index(p) if p in PRIO_ORDER else 2)
+
+
+def build_rows(scored, plan, sim):
+    """(key, field values) for every task, story and epic, derived from backlog + sprint plan."""
+    rows = []
     for epic in scored["epics"]:
-        rows = []  # (key, values)
+        etps, eprio = [], []
         for story in epic["stories"]:
             kids = []
             for task in story["tasks"]:
@@ -112,31 +117,59 @@ def main():
                              "Due Date": ("date", tp["due"]), "Story Point": ("number", task["swp"]),
                              "想定担当": ("single", tp["owner"])}))
             tps = [plan["tasks"][t["key"]] for t in story["tasks"]]
+            prio = top_priority([t.get("priority", "Medium") for t in story["tasks"]])
+            etps += tps
+            eprio.append(prio)
             story["_status"] = story_status(kids)
             rows.append((story["key"], {"Status": ("single", story["_status"]),
                          "Target Version": ("iter", f"Sprint {max(t['sprint'] for t in tps)}"),
+                         "Priority": ("single", prio),
                          "Estimated time": ("number", story["hours"]), "Story Point": ("number", story["swp"]),
                          "Start Date": ("date", min(t["start"] for t in tps)), "Due Date": ("date", max(t["due"] for t in tps)),
                          "想定担当": ("single", "BrSE1")}))
         rows.append((epic["key"], {"Status": ("single", epic_status([s["_status"] for s in epic["stories"]])),
+                     "Target Version": ("iter", f"Sprint {max(t['sprint'] for t in etps)}"),
+                     "Priority": ("single", top_priority(eprio)),
                      "Estimated time": ("number", epic["hours"]), "Story Point": ("number", epic["swp"]),
+                     "Start Date": ("date", min(t["start"] for t in etps)), "Due Date": ("date", max(t["due"] for t in etps)),
                      "想定担当": ("single", "BrSE1")}))
-        done = state.setdefault("items_done", [])
-        for key, values in rows:
-            if key in done:  # fields already written in an earlier run
-                continue
-            if key not in items:
-                items[key] = graphql("mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}",
-                                     p=project["id"], c=state["issues"][key]["node_id"])["addProjectV2ItemById"]["item"]["id"]
-                save_state(state)
-            set_values(project, items[key], values)
-            if values["Status"][1] == "Closed":
-                rest("PATCH", f"/repos/{OWNER}/{REPO}/issues/{state['issues'][key]['number']}",
-                     {"state": "closed", "state_reason": "completed"})
-            done.append(key)
-            save_state(state)
-            time.sleep(0.4)
-        print(f"project: epic {epic['key']} done", flush=True)
+    return rows
+
+
+def fingerprint(values):
+    return json.dumps(values, sort_keys=True, ensure_ascii=False)
+
+
+def main():
+    load = lambda name: json.loads((ROOT / "backlog" / name).read_text(encoding="utf-8"))
+    scored, plan = load("backlog-scored.json"), load("sprint-plan.json")
+    sim = yaml.safe_load((ROOT / "backlog" / "sprint1-simulation.yaml").read_text(encoding="utf-8")) or {}
+    state = load_state()
+    project = ensure_project(state, plan)
+    items = state.setdefault("items", {})
+    written = state.setdefault("written", {})  # key -> fingerprint of values already on the Project
+    if not written and state.get("items_done") and os.environ.get("OLD_PLAN"):
+        # first run after this change: what earlier runs wrote came from the previous plan
+        old = json.loads(Path(os.environ["OLD_PLAN"]).read_text(encoding="utf-8"))
+        written.update({k: fingerprint(v) for k, v in build_rows(load("backlog-scored.json"), old, sim)})
+        save_state(state)
+    changed = 0
+    for key, values in build_rows(scored, plan, sim):
+        fp = fingerprint(values)
+        if written.get(key) == fp:
+            continue
+        if key not in items:
+            items[key] = graphql("mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}",
+                                 p=project["id"], c=state["issues"][key]["node_id"])["addProjectV2ItemById"]["item"]["id"]
+        set_values(project, items[key], values)
+        if values["Status"][1] == "Closed":
+            rest("PATCH", f"/repos/{OWNER}/{REPO}/issues/{state['issues'][key]['number']}",
+                 {"state": "closed", "state_reason": "completed"})
+        written[key] = fp
+        save_state(state)
+        changed += 1
+        time.sleep(0.4)
+    print(f"project: {changed} items updated", flush=True)
     print(project["url"])
 
 

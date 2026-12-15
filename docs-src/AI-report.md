@@ -31,6 +31,7 @@ Các gate review:
 | Chấm SWP | {{E08-S02-T02}} bị chấm S3×C4=8 nhưng gộp 4 quy tắc | Tách thành {{E08-S02-T02}} và {{E08-S02-T07}} |
 | Chấm SWP | Tiện ích CSV bị chấm thấp (thiếu chống injection), 2 Investigation bị chấm cao | Sửa 3 điểm, có lý do ở `estimate.md` §1 |
 | Xếp sprint v1 | Mọi task phụ thuộc bị dồn vào **ngày cuối sprint**. Nhìn tổng giờ thì hợp lý, nhưng lịch không thể làm được | Thêm "con trỏ thời gian theo người". Task không kịp trong sprint thì đẩy sang sprint sau |
+| Xếp sprint v3 (sau review PL) | Không tính ngày nghỉ, không tính việc dở dang của Sprint 1, để 1 QA làm hết Test Design → R3 bị dồn vào tuần sau Tết, QA1 quá tải | Thêm lịch nghỉ Việt Nam và phần dở dang (xếp đầu Sprint 2), khóa Sprint 1. Cho FE nhận Test Design khi QA hết chỗ. Mốc R3 lùi từ 15/02 về 26/02, báo cho khách ở `progress-report.md` §5 |
 | Xếp sprint v2 | **Bỏ qua milestone**: R1 rải ra cả 7 sprint, mốc R1 thành 03/2027 | Sắp theo milestone trước priority. R1 về lại 14/01/2027 |
 | Đẩy GitHub | Bị secondary rate limit. Dừng giữa chừng sinh ra **1 issue mồ côi (#23)** chưa ghi vào state | Kiểm số issue trên GitHub so với state, ghi bù #23. Thêm log retry |
 | **Báo cáo tiến độ (tô hồng)** | Bản nháp AI viết "6 story đã xong toàn bộ task", thực tế **chỉ 1** ({{E01-S01}}). "7 câu hỏi khách" thực tế là **6** | Chạy script tính lại status rollup từ dữ liệu, sửa câu chữ. **Bài học:** câu tổng kết của AI nghe hợp lý nhưng không có số đi kèm. Từ đó mọi con số trong báo cáo đều lấy từ script |

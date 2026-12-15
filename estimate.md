@@ -124,24 +124,28 @@ Lý do giữ nguyên phần lớn mẫu:
   - Không kết luận theo role: mỗi role chỉ có 2–6 task đóng, chênh vài giờ đã ra ±20–30%.
   - Chưa đổi hệ số. Nếu Sprint 2 (khoảng 40 task) vẫn vượt trên 10% thì xem lại hệ số, ghi ở `progress-report.md` R-5.
 
-**Năng lực so với tải (giờ, theo `sprint-plan.json`).** Năng lực mỗi sprint: BE/FE/QA 60h/người, INF và BrSE 30h (A-4), tổng 360h.
+**Năng lực so với tải (giờ, theo `sprint-plan.json` sau khi xếp lại 11/12).** Năng lực: BE/FE/QA 60h/người/sprint, INF và BrSE 30h (A-4), nhân theo số ngày làm việc. Team làm theo lịch Việt Nam: S3 nghỉ 1/1, Tết 2027 (mùng 1 = 06/02, giả định nghỉ 04–10/02) làm S5 còn 8 ngày, S6 còn 7 ngày.
 
-| Người | S1 | S2 | S3 | S4 | S5 | S6 | S7 (1 tuần) |
+| Người | S1 | S2* | S3 | S4 | S5 | S6 | S7 |
 |---|---|---|---|---|---|---|---|
-| BE1 | 28 | **60** | 50 | 50 | 46 | 0 | 0 |
-| BE2 | 28 | 44 | **60** | 44 | 42 | 0 | 0 |
-| FE1 | 6 | 18 | 30 | 22 | 28 | 6 | 0 |
-| FE2 | 8 | 8 | 18 | 28 | 14 | 0 | 0 |
-| QA1 | 14 | 38 | 34 | **60** | 44 | 52 | 10 |
+| Năng lực/người (BE/FE/QA) | 60 | 60 | 54 | 60 | 48 | 42 | 60 |
+| BE1 | 28 | 56 | **54** | 36 | 44 | 26 | 0 |
+| BE2 | 28 | 48 | 38 | 42 | 36 | 24 | 0 |
+| FE1 | 6 | 10 | 12 | 40 | 28 | 10 | 16 |
+| FE2 | 8 | 14 | 6 | 40 | 12 | 14 | 18 |
+| QA1 | 14 | 32 | 16 | **58** | 42 | 16 | 28 |
 | INF1 | 14 | 0 | 0 | 0 | 16 | 0 | 0 |
-| BrSE1 | 28 | 20 | 0 | 0 | 0 | 4 | 0 |
-| **Tổng / 360h** | 126 (35%) | 188 (52%) | 192 (53%) | 204 (57%) | 190 (53%) | 62 | 10 |
+| BrSE1 | 28 | 25 | 0 | 0 | 0 | 0 | 4 |
+| **Tổng / năng lực team** | 126/360 (35%) | 185/360 (51%) | 126/324 (39%) | 216/360 (60%) | 178/288 (62%) | 90/252 (36%) | 66/360 (18%) |
+
+\* S2 gồm 15h việc dở dang của Sprint 1 (xếp đầu sprint).
 
 Cách đọc của PL:
-- **BE là đường găng**: chạm 60h ở S2 và S3, vì chuỗi migration DB phải làm nối tiếp. Muốn rút lịch thì phải gỡ BE, không phải thêm FE.
-- **FE dư nhiều** (14–50h/120h), vì màn hình dùng lại prototype LAB-2. Phần dư dùng cho: hỗ trợ BE ở Route Handler và test RLS (R-2), viết E2E, sửa bug.
-- **Khoảng 50% năng lực S1–S5 (900h/1800h, ~112 MD theo 8h/MD) chưa giao task.** Đây là chỗ cho test execution, sửa bug và review. Backlog chưa có các việc này (`task-breakdown.md` §1). LAB-1 ước phần tương đương (IT/ST, NFR test, hỗ trợ UAT) là 121 MD, nên phần dư này **vừa đủ, không phải thừa người**.
-- Chưa trừ ngày nghỉ. Team làm theo lịch Việt Nam: S3 mất 1 ngày (1/1). **Tết 2027 (mùng 1 = 06/02) làm S5/S6 mất khoảng 5 ngày**, QA1 ở S6 bị quá tải (52h, năng lực còn khoảng 42h). Đã đưa vào `progress-report.md` R-7.
+- **BE là đường găng**: BE1 đầy ở S2–S3 vì chuỗi migration DB phải làm nối tiếp. Muốn rút lịch thì phải gỡ BE, không phải thêm FE.
+- **QA 1 người là nút thắt thứ hai**: lần xếp đầu, QA1 ở S6 cần 52h trong khi chỉ còn 42h. Sau khi xếp lại, 7 task Test Design của R3 giao cho FE (QA1 review) (A-7).
+- **FE dư nhiều**, vì màn hình dùng lại prototype LAB-2. Phần dư dùng cho: hỗ trợ BE ở Route Handler và test RLS (R-2), Test Design (A-7), E2E, sửa bug.
+- **Khoảng 50% năng lực S1–S6 (~1020h/1944h, ~128 MD theo 8h/MD) chưa giao task.** Đây là chỗ cho test execution, sửa bug và review. Backlog chưa có các việc này (`task-breakdown.md` §1). LAB-1 ước phần tương đương (IT/ST, NFR test, hỗ trợ UAT) là 121 MD, nên phần dư này **vừa đủ, không phải thừa người**.
+- Lịch nghỉ và việc dở dang làm các mốc lùi: R1 14/01 → 19/01, R2 22/01 → 27/01, **R3 15/02 → 26/02**, R4 23/02 → 02/03 (`progress-report.md` §5).
 
 ## 3. Tổng theo epic
 

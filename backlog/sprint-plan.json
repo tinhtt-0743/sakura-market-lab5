@@ -1,48 +1,63 @@
 {
  "sprint1_start": "2026-11-30",
  "sprint_days": 14,
+ "holidays": [
+  "2027-01-01",
+  "2027-02-04",
+  "2027-02-05",
+  "2027-02-08",
+  "2027-02-09",
+  "2027-02-10"
+ ],
  "sprints": [
   {
    "n": 1,
    "start": "2026-11-30",
+   "workdays": 10,
    "swp": 63,
    "hours": 126
   },
   {
    "n": 2,
    "start": "2026-12-14",
-   "swp": 94,
-   "hours": 188
+   "workdays": 10,
+   "swp": 85,
+   "hours": 170
   },
   {
    "n": 3,
    "start": "2026-12-28",
-   "swp": 96,
-   "hours": 192
+   "workdays": 9,
+   "swp": 63,
+   "hours": 126
   },
   {
    "n": 4,
    "start": "2027-01-11",
-   "swp": 102,
-   "hours": 204
+   "workdays": 10,
+   "swp": 108,
+   "hours": 216
   },
   {
    "n": 5,
    "start": "2027-01-25",
-   "swp": 95,
-   "hours": 190
+   "workdays": 8,
+   "swp": 89,
+   "hours": 178
   },
   {
    "n": 6,
    "start": "2027-02-08",
-   "swp": 31,
-   "hours": 62
+   "workdays": 7,
+   "swp": 45,
+   "hours": 90
   },
   {
    "n": 7,
    "start": "2027-02-22",
-   "swp": 5,
-   "hours": 10
+   "workdays": 10,
+   "swp": 33,
+   "hours": 66
   }
  ],
  "tasks": {
@@ -93,7 +108,9 @@
    "owner": "BE1",
    "due_offset": 8,
    "start": "2026-12-09",
-   "due": "2026-12-10"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 1
   },
   "E01-S02-T06": {
    "sprint": 1,
@@ -107,147 +124,151 @@
    "owner": "BE1",
    "due_offset": 9,
    "start": "2026-12-11",
-   "due": "2026-12-11"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 3
   },
   "E01-S03-T02": {
    "sprint": 1,
    "owner": "BE2",
    "due_offset": 9,
    "start": "2026-12-11",
-   "due": "2026-12-11"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 4
   },
   "E01-S03-T03": {
    "sprint": 2,
    "owner": "BE1",
-   "due_offset": 0,
+   "due_offset": 1,
    "start": "2026-12-14",
-   "due": "2026-12-14"
+   "due": "2026-12-15"
   },
   "E01-S03-T04": {
-   "sprint": 2,
-   "owner": "BE2",
-   "due_offset": 0,
-   "start": "2026-12-14",
-   "due": "2026-12-14"
-  },
-  "E01-S03-T05": {
    "sprint": 2,
    "owner": "BE2",
    "due_offset": 1,
    "start": "2026-12-15",
    "due": "2026-12-15"
   },
+  "E01-S03-T05": {
+   "sprint": 2,
+   "owner": "BE2",
+   "due_offset": 2,
+   "start": "2026-12-16",
+   "due": "2026-12-16"
+  },
   "E01-S04-T01": {
    "sprint": 2,
    "owner": "BE1",
-   "due_offset": 2,
+   "due_offset": 3,
    "start": "2026-12-15",
-   "due": "2026-12-16"
+   "due": "2026-12-17"
   },
   "E01-S04-T02": {
    "sprint": 2,
    "owner": "BE2",
-   "due_offset": 4,
-   "start": "2026-12-17",
-   "due": "2026-12-18"
+   "due_offset": 5,
+   "start": "2026-12-18",
+   "due": "2026-12-21"
   },
   "E01-S04-T03": {
    "sprint": 2,
    "owner": "QA1",
-   "due_offset": 4,
-   "start": "2026-12-17",
-   "due": "2026-12-18"
+   "due_offset": 5,
+   "start": "2026-12-18",
+   "due": "2026-12-21"
   },
   "E01-S05-T01": {
    "sprint": 2,
    "owner": "BE1",
-   "due_offset": 3,
-   "start": "2026-12-16",
-   "due": "2026-12-17"
-  },
-  "E01-S07-T01": {
-   "sprint": 2,
-   "owner": "BE1",
    "due_offset": 4,
    "start": "2026-12-17",
    "due": "2026-12-18"
   },
-  "E01-S07-T02": {
-   "sprint": 2,
-   "owner": "BE2",
-   "due_offset": 5,
-   "start": "2026-12-21",
-   "due": "2026-12-21"
-  },
-  "E02-S01-T01": {
+  "E01-S07-T01": {
    "sprint": 2,
    "owner": "BE1",
    "due_offset": 5,
    "start": "2026-12-18",
    "due": "2026-12-21"
   },
-  "E02-S01-T02": {
+  "E01-S07-T02": {
    "sprint": 2,
    "owner": "BE2",
    "due_offset": 6,
    "start": "2026-12-22",
    "due": "2026-12-22"
   },
-  "E04-S01-T01": {
+  "E02-S01-T01": {
    "sprint": 2,
    "owner": "BE1",
    "due_offset": 6,
    "start": "2026-12-21",
    "due": "2026-12-22"
   },
-  "E06-S01-T01": {
+  "E02-S01-T02": {
+   "sprint": 2,
+   "owner": "BE2",
+   "due_offset": 7,
+   "start": "2026-12-23",
+   "due": "2026-12-23"
+  },
+  "E04-S01-T01": {
    "sprint": 2,
    "owner": "BE1",
    "due_offset": 7,
    "start": "2026-12-22",
    "due": "2026-12-23"
   },
+  "E06-S01-T01": {
+   "sprint": 2,
+   "owner": "BE1",
+   "due_offset": 8,
+   "start": "2026-12-23",
+   "due": "2026-12-24"
+  },
   "E06-S01-T02": {
+   "sprint": 3,
+   "owner": "BE1",
+   "due_offset": 1,
+   "start": "2026-12-28",
+   "due": "2026-12-29"
+  },
+  "E06-S01-T03": {
    "sprint": 2,
    "owner": "BE2",
    "due_offset": 9,
    "start": "2026-12-24",
    "due": "2026-12-25"
   },
-  "E06-S01-T03": {
-   "sprint": 2,
-   "owner": "BE1",
-   "due_offset": 9,
-   "start": "2026-12-23",
-   "due": "2026-12-25"
-  },
   "E06-S01-T04": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 0,
-   "start": "2026-12-28",
-   "due": "2026-12-28"
+   "owner": "BE2",
+   "due_offset": 2,
+   "start": "2026-12-30",
+   "due": "2026-12-30"
   },
   "E06-S01-T08": {
    "sprint": 3,
    "owner": "QA1",
-   "due_offset": 1,
-   "start": "2026-12-28",
-   "due": "2026-12-29"
+   "due_offset": 3,
+   "start": "2026-12-30",
+   "due": "2026-12-31"
   },
   "E06-S05-T01": {
-   "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 0,
-   "start": "2026-12-28",
-   "due": "2026-12-28"
+   "sprint": 2,
+   "owner": "BE1",
+   "due_offset": 9,
+   "start": "2026-12-25",
+   "due": "2026-12-25"
   },
   "E07-S01-T01": {
    "sprint": 3,
    "owner": "BE1",
-   "due_offset": 1,
+   "due_offset": 2,
    "start": "2026-12-29",
-   "due": "2026-12-29"
+   "due": "2026-12-30"
   },
   "E01-S01-T03": {
    "sprint": 1,
@@ -259,9 +280,9 @@
   "E01-S03-T06": {
    "sprint": 2,
    "owner": "QA1",
-   "due_offset": 5,
-   "start": "2026-12-18",
-   "due": "2026-12-21"
+   "due_offset": 6,
+   "start": "2026-12-21",
+   "due": "2026-12-22"
   },
   "E01-S05-T02": {
    "sprint": 1,
@@ -271,11 +292,11 @@
    "due": "2026-12-01"
   },
   "E01-S05-T03": {
-   "sprint": 2,
+   "sprint": 3,
    "owner": "BE1",
-   "due_offset": 9,
-   "start": "2026-12-25",
-   "due": "2026-12-25"
+   "due_offset": 3,
+   "start": "2026-12-30",
+   "due": "2026-12-31"
   },
   "E01-S06-T01": {
    "sprint": 1,
@@ -287,107 +308,107 @@
   "E01-S06-T02": {
    "sprint": 2,
    "owner": "FE1",
-   "due_offset": 0,
-   "start": "2026-12-14",
-   "due": "2026-12-14"
+   "due_offset": 1,
+   "start": "2026-12-15",
+   "due": "2026-12-15"
   },
   "E01-S07-T03": {
-   "sprint": 2,
-   "owner": "QA1",
-   "due_offset": 6,
-   "start": "2026-12-21",
-   "due": "2026-12-22"
-  },
-  "E02-S01-T03": {
-   "sprint": 2,
-   "owner": "FE2",
-   "due_offset": 7,
-   "start": "2026-12-23",
-   "due": "2026-12-23"
-  },
-  "E02-S01-T04": {
-   "sprint": 2,
-   "owner": "FE2",
-   "due_offset": 8,
-   "start": "2026-12-24",
-   "due": "2026-12-24"
-  },
-  "E02-S01-T05": {
    "sprint": 2,
    "owner": "QA1",
    "due_offset": 7,
    "start": "2026-12-22",
    "due": "2026-12-23"
   },
-  "E02-S02-T01": {
-   "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 1,
-   "start": "2026-12-29",
-   "due": "2026-12-29"
+  "E02-S01-T03": {
+   "sprint": 2,
+   "owner": "FE2",
+   "due_offset": 8,
+   "start": "2026-12-24",
+   "due": "2026-12-24"
   },
-  "E02-S04-T01": {
-   "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 2,
-   "start": "2026-12-29",
-   "due": "2026-12-30"
+  "E02-S01-T04": {
+   "sprint": 2,
+   "owner": "FE1",
+   "due_offset": 9,
+   "start": "2026-12-25",
+   "due": "2026-12-25"
   },
-  "E03-S01-T01": {
-   "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 2,
-   "start": "2026-12-30",
-   "due": "2026-12-30"
-  },
-  "E04-S01-T02": {
+  "E02-S01-T05": {
    "sprint": 2,
    "owner": "QA1",
    "due_offset": 8,
    "start": "2026-12-23",
    "due": "2026-12-24"
   },
-  "E04-S04-T01": {
+  "E02-S02-T01": {
    "sprint": 3,
    "owner": "BE2",
    "due_offset": 3,
-   "start": "2026-12-30",
+   "start": "2026-12-31",
    "due": "2026-12-31"
+  },
+  "E02-S04-T01": {
+   "sprint": 3,
+   "owner": "BE1",
+   "due_offset": 3,
+   "start": "2026-12-31",
+   "due": "2026-12-31"
+  },
+  "E03-S01-T01": {
+   "sprint": 3,
+   "owner": "BE2",
+   "due_offset": 4,
+   "start": "2026-12-31",
+   "due": "2027-01-04"
+  },
+  "E04-S01-T02": {
+   "sprint": 2,
+   "owner": "QA1",
+   "due_offset": 9,
+   "start": "2026-12-24",
+   "due": "2026-12-25"
+  },
+  "E04-S04-T01": {
+   "sprint": 3,
+   "owner": "BE1",
+   "due_offset": 5,
+   "start": "2027-01-04",
+   "due": "2027-01-05"
   },
   "E05-S01-T01": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 3,
-   "start": "2026-12-30",
-   "due": "2026-12-31"
+   "owner": "BE2",
+   "due_offset": 5,
+   "start": "2027-01-04",
+   "due": "2027-01-05"
   },
   "E05-S03-T01": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 4,
-   "start": "2026-12-31",
-   "due": "2027-01-01"
+   "owner": "BE2",
+   "due_offset": 5,
+   "start": "2027-01-05",
+   "due": "2027-01-05"
   },
   "E05-S04-T01": {
    "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 4,
-   "start": "2027-01-01",
-   "due": "2027-01-01"
+   "owner": "BE1",
+   "due_offset": 6,
+   "start": "2027-01-05",
+   "due": "2027-01-06"
   },
   "E06-S01-T05": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 4,
-   "start": "2027-01-01",
-   "due": "2027-01-01"
+   "owner": "BE2",
+   "due_offset": 6,
+   "start": "2027-01-06",
+   "due": "2027-01-06"
   },
   "E06-S01-T06": {
    "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 4,
-   "start": "2027-01-01",
-   "due": "2027-01-01"
+   "owner": "BE1",
+   "due_offset": 6,
+   "start": "2027-01-06",
+   "due": "2027-01-06"
   },
   "E06-S01-T07": {
    "sprint": 1,
@@ -399,44 +420,44 @@
   "E06-S02-T01": {
    "sprint": 3,
    "owner": "FE1",
-   "due_offset": 5,
-   "start": "2027-01-04",
-   "due": "2027-01-04"
+   "due_offset": 7,
+   "start": "2027-01-07",
+   "due": "2027-01-07"
   },
   "E06-S02-T02": {
    "sprint": 3,
    "owner": "FE2",
-   "due_offset": 6,
-   "start": "2027-01-05",
-   "due": "2027-01-05"
+   "due_offset": 8,
+   "start": "2027-01-08",
+   "due": "2027-01-08"
   },
   "E06-S02-T03": {
    "sprint": 3,
    "owner": "QA1",
-   "due_offset": 6,
-   "start": "2027-01-05",
-   "due": "2027-01-05"
+   "due_offset": 8,
+   "start": "2027-01-08",
+   "due": "2027-01-08"
   },
   "E06-S04-T01": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 5,
-   "start": "2027-01-04",
-   "due": "2027-01-04"
+   "owner": "BE2",
+   "due_offset": 7,
+   "start": "2027-01-06",
+   "due": "2027-01-07"
   },
   "E07-S01-T02": {
    "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 5,
-   "start": "2027-01-04",
-   "due": "2027-01-04"
+   "owner": "BE1",
+   "due_offset": 7,
+   "start": "2027-01-06",
+   "due": "2027-01-07"
   },
   "E07-S01-T03": {
    "sprint": 3,
-   "owner": "QA1",
-   "due_offset": 7,
-   "start": "2027-01-05",
-   "due": "2027-01-06"
+   "owner": "FE1",
+   "due_offset": 8,
+   "start": "2027-01-08",
+   "due": "2027-01-08"
   },
   "E01-S06-T03": {
    "sprint": 1,
@@ -460,74 +481,78 @@
    "due": "2026-12-03"
   },
   "E02-S02-T02": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "FE1",
-   "due_offset": 6,
-   "start": "2027-01-05",
-   "due": "2027-01-05"
+   "due_offset": 0,
+   "start": "2027-01-11",
+   "due": "2027-01-11"
   },
   "E02-S02-T03": {
    "sprint": 1,
    "owner": "BrSE1",
    "due_offset": 1,
    "start": "2026-12-01",
-   "due": "2026-12-01"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 3
   },
   "E02-S03-T01": {
-   "sprint": 3,
-   "owner": "FE1",
-   "due_offset": 7,
-   "start": "2027-01-05",
-   "due": "2027-01-06"
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 0,
+   "start": "2027-01-11",
+   "due": "2027-01-11"
   },
   "E02-S04-T02": {
-   "sprint": 3,
-   "owner": "FE2",
-   "due_offset": 8,
-   "start": "2027-01-07",
-   "due": "2027-01-07"
+   "sprint": 4,
+   "owner": "FE1",
+   "due_offset": 1,
+   "start": "2027-01-12",
+   "due": "2027-01-12"
   },
   "E02-S04-T03": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "QA1",
-   "due_offset": 7,
-   "start": "2027-01-06",
-   "due": "2027-01-06"
+   "due_offset": 0,
+   "start": "2027-01-11",
+   "due": "2027-01-11"
   },
   "E03-S01-T02": {
-   "sprint": 3,
-   "owner": "FE1",
-   "due_offset": 7,
-   "start": "2027-01-06",
-   "due": "2027-01-06"
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 1,
+   "start": "2027-01-11",
+   "due": "2027-01-12"
   },
   "E03-S01-T03": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "QA1",
-   "due_offset": 8,
-   "start": "2027-01-07",
-   "due": "2027-01-07"
+   "due_offset": 1,
+   "start": "2027-01-11",
+   "due": "2027-01-12"
   },
   "E04-S02-T01": {
    "sprint": 1,
    "owner": "FE2",
    "due_offset": 9,
    "start": "2026-12-11",
-   "due": "2026-12-11"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 2
   },
   "E04-S03-T01": {
    "sprint": 2,
-   "owner": "FE1",
-   "due_offset": 1,
-   "start": "2026-12-15",
-   "due": "2026-12-15"
+   "owner": "FE2",
+   "due_offset": 9,
+   "start": "2026-12-24",
+   "due": "2026-12-25"
   },
   "E04-S04-T02": {
-   "sprint": 3,
-   "owner": "FE1",
-   "due_offset": 8,
-   "start": "2027-01-07",
-   "due": "2027-01-07"
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 1,
+   "start": "2027-01-12",
+   "due": "2027-01-12"
   },
   "E04-S04-T03": {
    "sprint": 1,
@@ -537,25 +562,25 @@
    "due": "2026-12-02"
   },
   "E04-S04-T04": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "QA1",
-   "due_offset": 9,
-   "start": "2027-01-07",
-   "due": "2027-01-08"
+   "due_offset": 2,
+   "start": "2027-01-12",
+   "due": "2027-01-13"
   },
   "E05-S01-T02": {
-   "sprint": 3,
-   "owner": "FE2",
-   "due_offset": 9,
-   "start": "2027-01-07",
-   "due": "2027-01-08"
+   "sprint": 4,
+   "owner": "FE1",
+   "due_offset": 2,
+   "start": "2027-01-12",
+   "due": "2027-01-13"
   },
   "E05-S01-T04": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 0,
-   "start": "2027-01-11",
-   "due": "2027-01-11"
+   "due_offset": 2,
+   "start": "2027-01-13",
+   "due": "2027-01-13"
   },
   "E05-S02-T01": {
    "sprint": 2,
@@ -568,477 +593,479 @@
    "sprint": 3,
    "owner": "FE1",
    "due_offset": 8,
-   "start": "2027-01-07",
-   "due": "2027-01-07"
-  },
-  "E05-S03-T02": {
-   "sprint": 3,
-   "owner": "FE1",
-   "due_offset": 9,
    "start": "2027-01-08",
    "due": "2027-01-08"
+  },
+  "E05-S03-T02": {
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 2,
+   "start": "2027-01-13",
+   "due": "2027-01-13"
   },
   "E05-S03-T03": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 1,
-   "start": "2027-01-11",
-   "due": "2027-01-12"
+   "due_offset": 3,
+   "start": "2027-01-14",
+   "due": "2027-01-14"
   },
   "E05-S04-T02": {
-   "sprint": 3,
-   "owner": "FE2",
-   "due_offset": 9,
-   "start": "2027-01-08",
-   "due": "2027-01-08"
+   "sprint": 4,
+   "owner": "FE1",
+   "due_offset": 2,
+   "start": "2027-01-13",
+   "due": "2027-01-13"
   },
   "E05-S04-T03": {
    "sprint": 3,
    "owner": "QA1",
-   "due_offset": 9,
+   "due_offset": 8,
    "start": "2027-01-08",
    "due": "2027-01-08"
   },
   "E06-S03-T01": {
    "sprint": 4,
-   "owner": "FE1",
-   "due_offset": 0,
-   "start": "2027-01-11",
-   "due": "2027-01-11"
+   "owner": "FE2",
+   "due_offset": 3,
+   "start": "2027-01-13",
+   "due": "2027-01-14"
   },
   "E06-S03-T02": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 1,
-   "start": "2027-01-12",
-   "due": "2027-01-12"
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E06-S04-T02": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 5,
-   "start": "2027-01-04",
-   "due": "2027-01-04"
+   "owner": "BE2",
+   "due_offset": 7,
+   "start": "2027-01-07",
+   "due": "2027-01-07"
   },
   "E06-S04-T03": {
    "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 0,
-   "start": "2027-01-11",
-   "due": "2027-01-11"
+   "owner": "FE1",
+   "due_offset": 3,
+   "start": "2027-01-14",
+   "due": "2027-01-14"
   },
   "E06-S04-T04": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 2,
-   "start": "2027-01-12",
-   "due": "2027-01-13"
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E06-S05-T02": {
    "sprint": 4,
-   "owner": "FE1",
-   "due_offset": 1,
-   "start": "2027-01-11",
-   "due": "2027-01-12"
+   "owner": "FE2",
+   "due_offset": 3,
+   "start": "2027-01-14",
+   "due": "2027-01-14"
   },
   "E06-S05-T03": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 2,
-   "start": "2027-01-13",
-   "due": "2027-01-13"
+   "due_offset": 5,
+   "start": "2027-01-18",
+   "due": "2027-01-18"
   },
   "E06-S06-T01": {
    "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 6,
-   "start": "2027-01-05",
-   "due": "2027-01-05"
+   "owner": "BE2",
+   "due_offset": 8,
+   "start": "2027-01-08",
+   "due": "2027-01-08"
   },
   "E06-S06-T03": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 3,
-   "start": "2027-01-13",
-   "due": "2027-01-14"
+   "due_offset": 5,
+   "start": "2027-01-18",
+   "due": "2027-01-18"
   },
   "E07-S02-T01": {
    "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 1,
-   "start": "2027-01-11",
-   "due": "2027-01-12"
+   "owner": "FE1",
+   "due_offset": 4,
+   "start": "2027-01-14",
+   "due": "2027-01-15"
   },
   "E07-S03-T01": {
    "sprint": 4,
-   "owner": "FE1",
-   "due_offset": 1,
-   "start": "2027-01-12",
-   "due": "2027-01-12"
+   "owner": "FE2",
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E04-S03-T02": {
-   "sprint": 2,
+   "sprint": 4,
    "owner": "QA1",
-   "due_offset": 8,
-   "start": "2026-12-24",
-   "due": "2026-12-24"
+   "due_offset": 6,
+   "start": "2027-01-19",
+   "due": "2027-01-19"
   },
   "E05-S01-T03": {
    "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 1,
-   "start": "2027-01-12",
-   "due": "2027-01-12"
+   "owner": "FE1",
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E06-S06-T02": {
    "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 1,
-   "start": "2027-01-12",
-   "due": "2027-01-12"
+   "owner": "FE1",
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E07-S03-T02": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 3,
-   "start": "2027-01-14",
-   "due": "2027-01-14"
+   "due_offset": 6,
+   "start": "2027-01-19",
+   "due": "2027-01-19"
   },
   "E08-S01-T01": {
-   "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 7,
-   "start": "2027-01-05",
-   "due": "2027-01-06"
-  },
-  "E08-S02-T01": {
-   "sprint": 3,
-   "owner": "BE1",
-   "due_offset": 8,
-   "start": "2027-01-07",
-   "due": "2027-01-07"
-  },
-  "E08-S02-T02": {
    "sprint": 4,
    "owner": "BE1",
    "due_offset": 1,
    "start": "2027-01-11",
    "due": "2027-01-12"
   },
-  "E08-S02-T07": {
+  "E08-S02-T01": {
    "sprint": 4,
    "owner": "BE2",
    "due_offset": 2,
    "start": "2027-01-13",
    "due": "2027-01-13"
+  },
+  "E08-S02-T02": {
+   "sprint": 4,
+   "owner": "BE2",
+   "due_offset": 4,
+   "start": "2027-01-14",
+   "due": "2027-01-15"
+  },
+  "E08-S02-T07": {
+   "sprint": 4,
+   "owner": "BE1",
+   "due_offset": 5,
+   "start": "2027-01-18",
+   "due": "2027-01-18"
   },
   "E08-S02-T05": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 5,
-   "start": "2027-01-14",
-   "due": "2027-01-18"
+   "due_offset": 8,
+   "start": "2027-01-19",
+   "due": "2027-01-21"
   },
   "E09-S01-T01": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "BE2",
-   "due_offset": 9,
-   "start": "2027-01-06",
-   "due": "2027-01-08"
+   "due_offset": 6,
+   "start": "2027-01-15",
+   "due": "2027-01-19"
   },
   "E08-S02-T03": {
-   "sprint": 3,
+   "sprint": 4,
    "owner": "BE1",
-   "due_offset": 9,
-   "start": "2027-01-08",
-   "due": "2027-01-08"
+   "due_offset": 6,
+   "start": "2027-01-19",
+   "due": "2027-01-19"
   },
   "E08-S02-T04": {
    "sprint": 4,
-   "owner": "BE2",
-   "due_offset": 3,
-   "start": "2027-01-14",
-   "due": "2027-01-14"
+   "owner": "BE1",
+   "due_offset": 7,
+   "start": "2027-01-20",
+   "due": "2027-01-20"
   },
   "E08-S04-T01": {
-   "sprint": 3,
-   "owner": "FE1",
-   "due_offset": 9,
-   "start": "2027-01-08",
-   "due": "2027-01-08"
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 4,
+   "start": "2027-01-15",
+   "due": "2027-01-15"
   },
   "E08-S05-T01": {
    "sprint": 4,
    "owner": "FE1",
-   "due_offset": 4,
-   "start": "2027-01-15",
-   "due": "2027-01-15"
+   "due_offset": 8,
+   "start": "2027-01-21",
+   "due": "2027-01-21"
   },
   "E09-S01-T02": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 6,
-   "start": "2027-01-18",
-   "due": "2027-01-19"
+   "due_offset": 9,
+   "start": "2027-01-21",
+   "due": "2027-01-22"
   },
   "E09-S03-T01": {
    "sprint": 3,
-   "owner": "BE2",
-   "due_offset": 9,
-   "start": "2027-01-08",
+   "owner": "BE1",
+   "due_offset": 8,
+   "start": "2027-01-07",
    "due": "2027-01-08"
   },
   "E09-S03-T02": {
    "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 2,
-   "start": "2027-01-12",
-   "due": "2027-01-13"
-  },
-  "E09-S03-T05": {
-   "sprint": 4,
-   "owner": "QA1",
+   "owner": "BE2",
    "due_offset": 7,
    "start": "2027-01-19",
    "due": "2027-01-20"
   },
+  "E09-S03-T05": {
+   "sprint": 4,
+   "owner": "FE2",
+   "due_offset": 8,
+   "start": "2027-01-21",
+   "due": "2027-01-21"
+  },
   "E08-S01-T02": {
    "sprint": 4,
-   "owner": "QA1",
-   "due_offset": 8,
-   "start": "2027-01-20",
-   "due": "2027-01-21"
+   "owner": "FE1",
+   "due_offset": 9,
+   "start": "2027-01-22",
+   "due": "2027-01-22"
   },
   "E08-S03-T01": {
    "sprint": 4,
    "owner": "FE2",
-   "due_offset": 2,
-   "start": "2027-01-13",
-   "due": "2027-01-13"
+   "due_offset": 9,
+   "start": "2027-01-22",
+   "due": "2027-01-22"
   },
   "E08-S05-T02": {
    "sprint": 4,
    "owner": "QA1",
-   "due_offset": 8,
-   "start": "2027-01-21",
-   "due": "2027-01-21"
-  },
-  "E09-S02-T01": {
-   "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 3,
-   "start": "2027-01-13",
-   "due": "2027-01-14"
-  },
-  "E09-S02-T02": {
-   "sprint": 4,
-   "owner": "FE2",
-   "due_offset": 4,
-   "start": "2027-01-15",
-   "due": "2027-01-15"
-  },
-  "E09-S02-T03": {
-   "sprint": 4,
-   "owner": "QA1",
    "due_offset": 9,
    "start": "2027-01-22",
    "due": "2027-01-22"
   },
-  "E09-S03-T03": {
-   "sprint": 4,
+  "E09-S02-T01": {
+   "sprint": 5,
+   "owner": "FE1",
+   "due_offset": 0,
+   "start": "2027-01-25",
+   "due": "2027-01-25"
+  },
+  "E09-S02-T02": {
+   "sprint": 5,
    "owner": "FE2",
-   "due_offset": 5,
-   "start": "2027-01-15",
-   "due": "2027-01-18"
+   "due_offset": 1,
+   "start": "2027-01-26",
+   "due": "2027-01-26"
+  },
+  "E09-S02-T03": {
+   "sprint": 5,
+   "owner": "QA1",
+   "due_offset": 1,
+   "start": "2027-01-26",
+   "due": "2027-01-26"
+  },
+  "E09-S03-T03": {
+   "sprint": 5,
+   "owner": "FE1",
+   "due_offset": 1,
+   "start": "2027-01-25",
+   "due": "2027-01-26"
   },
   "E09-S03-T04": {
-   "sprint": 4,
-   "owner": "FE1",
-   "due_offset": 6,
-   "start": "2027-01-19",
-   "due": "2027-01-19"
+   "sprint": 5,
+   "owner": "FE2",
+   "due_offset": 2,
+   "start": "2027-01-27",
+   "due": "2027-01-27"
   },
   "E12-S01-T01": {
    "sprint": 4,
    "owner": "BE1",
-   "due_offset": 3,
-   "start": "2027-01-13",
-   "due": "2027-01-14"
+   "due_offset": 8,
+   "start": "2027-01-20",
+   "due": "2027-01-21"
   },
   "E12-S01-T02": {
    "sprint": 2,
-   "owner": "FE1",
-   "due_offset": 3,
-   "start": "2026-12-17",
-   "due": "2026-12-17"
-  },
-  "E12-S01-T03": {
-   "sprint": 2,
-   "owner": "QA1",
+   "owner": "FE2",
    "due_offset": 9,
-   "start": "2026-12-24",
+   "start": "2026-12-25",
    "due": "2026-12-25"
   },
+  "E12-S01-T03": {
+   "sprint": 5,
+   "owner": "QA1",
+   "due_offset": 2,
+   "start": "2027-01-26",
+   "due": "2027-01-27"
+  },
   "E12-S02-T01": {
-   "sprint": 2,
+   "sprint": 5,
    "owner": "FE1",
-   "due_offset": 4,
-   "start": "2026-12-18",
-   "due": "2026-12-18"
+   "due_offset": 1,
+   "start": "2027-01-26",
+   "due": "2027-01-26"
   },
   "E08-S03-T02": {
-   "sprint": 4,
+   "sprint": 5,
    "owner": "QA1",
-   "due_offset": 9,
-   "start": "2027-01-22",
-   "due": "2027-01-22"
+   "due_offset": 2,
+   "start": "2027-01-27",
+   "due": "2027-01-27"
   },
   "E11-S01-T01": {
    "sprint": 4,
    "owner": "BE2",
-   "due_offset": 4,
-   "start": "2027-01-14",
-   "due": "2027-01-15"
+   "due_offset": 8,
+   "start": "2027-01-20",
+   "due": "2027-01-21"
   },
   "E11-S01-T02": {
    "sprint": 4,
-   "owner": "BE2",
-   "due_offset": 5,
-   "start": "2027-01-18",
-   "due": "2027-01-18"
+   "owner": "BE1",
+   "due_offset": 9,
+   "start": "2027-01-22",
+   "due": "2027-01-22"
   },
   "E11-S02-T01": {
    "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 5,
-   "start": "2027-01-18",
-   "due": "2027-01-18"
-  },
-  "E11-S03-T01": {
-   "sprint": 4,
-   "owner": "BE2",
-   "due_offset": 6,
-   "start": "2027-01-19",
-   "due": "2027-01-19"
-  },
-  "E11-S03-T02": {
-   "sprint": 4,
-   "owner": "BE2",
-   "due_offset": 8,
-   "start": "2027-01-20",
-   "due": "2027-01-21"
-  },
-  "E11-S05-T01": {
-   "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 6,
-   "start": "2027-01-19",
-   "due": "2027-01-19"
-  },
-  "E11-S05-T02": {
-   "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 7,
-   "start": "2027-01-20",
-   "due": "2027-01-20"
-  },
-  "E11-S05-T03": {
-   "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 8,
-   "start": "2027-01-21",
-   "due": "2027-01-21"
-  },
-  "E11-S06-T01": {
-   "sprint": 4,
    "owner": "BE2",
    "due_offset": 9,
-   "start": "2027-01-21",
+   "start": "2027-01-22",
    "due": "2027-01-22"
   },
-  "E11-S06-T02": {
+  "E11-S03-T01": {
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 0,
+   "start": "2027-01-25",
+   "due": "2027-01-25"
+  },
+  "E11-S03-T02": {
+   "sprint": 5,
+   "owner": "BE2",
+   "due_offset": 2,
+   "start": "2027-01-26",
+   "due": "2027-01-27"
+  },
+  "E11-S05-T01": {
    "sprint": 5,
    "owner": "BE1",
    "due_offset": 1,
-   "start": "2027-01-25",
+   "start": "2027-01-26",
    "due": "2027-01-26"
+  },
+  "E11-S05-T02": {
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 2,
+   "start": "2027-01-27",
+   "due": "2027-01-27"
+  },
+  "E11-S05-T03": {
+   "sprint": 5,
+   "owner": "BE2",
+   "due_offset": 3,
+   "start": "2027-01-28",
+   "due": "2027-01-28"
+  },
+  "E11-S06-T01": {
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 3,
+   "start": "2027-01-27",
+   "due": "2027-01-28"
+  },
+  "E11-S06-T02": {
+   "sprint": 5,
+   "owner": "BE2",
+   "due_offset": 5,
+   "start": "2027-01-29",
+   "due": "2027-02-01"
   },
   "E11-S06-T03": {
    "sprint": 1,
    "owner": "BrSE1",
    "due_offset": 3,
    "start": "2026-12-02",
-   "due": "2026-12-03"
+   "due": "2026-12-14",
+   "carry_to": 2,
+   "carry_hours": 2
   },
   "E11-S07-T01": {
-   "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 9,
-   "start": "2027-01-21",
-   "due": "2027-01-22"
-  },
-  "E11-S07-T02": {
-   "sprint": 5,
-   "owner": "BE2",
-   "due_offset": 0,
-   "start": "2027-01-25",
-   "due": "2027-01-25"
-  },
-  "E11-S07-T03": {
-   "sprint": 5,
-   "owner": "BE2",
-   "due_offset": 3,
-   "start": "2027-01-27",
-   "due": "2027-01-28"
-  },
-  "E11-S08-T01": {
-   "sprint": 5,
-   "owner": "BE1",
-   "due_offset": 2,
-   "start": "2027-01-26",
-   "due": "2027-01-27"
-  },
-  "E10-S01-T01": {
-   "sprint": 5,
-   "owner": "BE1",
-   "due_offset": 2,
-   "start": "2027-01-27",
-   "due": "2027-01-27"
-  },
-  "E11-S08-T02": {
    "sprint": 5,
    "owner": "BE1",
    "due_offset": 4,
    "start": "2027-01-28",
    "due": "2027-01-29"
   },
-  "E11-S08-T03": {
+  "E11-S07-T02": {
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 5,
+   "start": "2027-02-01",
+   "due": "2027-02-01"
+  },
+  "E11-S07-T03": {
    "sprint": 5,
    "owner": "BE2",
    "due_offset": 7,
-   "start": "2027-02-01",
+   "start": "2027-02-02",
    "due": "2027-02-03"
+  },
+  "E11-S08-T01": {
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 6,
+   "start": "2027-02-02",
+   "due": "2027-02-02"
+  },
+  "E10-S01-T01": {
+   "sprint": 3,
+   "owner": "BE1",
+   "due_offset": 8,
+   "start": "2027-01-08",
+   "due": "2027-01-08"
+  },
+  "E11-S08-T02": {
+   "sprint": 6,
+   "owner": "BE1",
+   "due_offset": 1,
+   "start": "2027-02-11",
+   "due": "2027-02-12"
+  },
+  "E11-S08-T03": {
+   "sprint": 6,
+   "owner": "BE2",
+   "due_offset": 4,
+   "start": "2027-02-15",
+   "due": "2027-02-17"
   },
   "E11-S01-T03": {
    "sprint": 5,
    "owner": "BE1",
-   "due_offset": 5,
-   "start": "2027-01-29",
-   "due": "2027-02-01"
+   "due_offset": 7,
+   "start": "2027-02-02",
+   "due": "2027-02-03"
   },
   "E11-S02-T03": {
    "sprint": 5,
    "owner": "QA1",
-   "due_offset": 0,
-   "start": "2027-01-25",
-   "due": "2027-01-25"
+   "due_offset": 3,
+   "start": "2027-01-27",
+   "due": "2027-01-28"
   },
   "E11-S03-T04": {
    "sprint": 5,
    "owner": "QA1",
-   "due_offset": 2,
-   "start": "2027-01-26",
-   "due": "2027-01-27"
+   "due_offset": 5,
+   "start": "2027-01-28",
+   "due": "2027-02-01"
   },
   "E11-S05-T04": {
    "sprint": 1,
@@ -1050,212 +1077,212 @@
   "E11-S05-T05": {
    "sprint": 5,
    "owner": "QA1",
-   "due_offset": 3,
-   "start": "2027-01-27",
-   "due": "2027-01-28"
-  },
-  "E11-S06-T04": {
-   "sprint": 2,
-   "owner": "BrSE1",
-   "due_offset": 0,
-   "start": "2026-12-14",
-   "due": "2026-12-14"
-  },
-  "E11-S06-T05": {
-   "sprint": 5,
-   "owner": "QA1",
-   "due_offset": 4,
-   "start": "2027-01-28",
-   "due": "2027-01-29"
-  },
-  "E11-S07-T04": {
-   "sprint": 5,
-   "owner": "BE1",
    "due_offset": 6,
    "start": "2027-02-01",
    "due": "2027-02-02"
   },
-  "E11-S07-T06": {
+  "E11-S06-T04": {
+   "sprint": 2,
+   "owner": "BrSE1",
+   "due_offset": 1,
+   "start": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  "E11-S06-T05": {
    "sprint": 5,
    "owner": "QA1",
    "due_offset": 7,
-   "start": "2027-02-03",
+   "start": "2027-02-02",
    "due": "2027-02-03"
+  },
+  "E11-S07-T04": {
+   "sprint": 6,
+   "owner": "BE1",
+   "due_offset": 2,
+   "start": "2027-02-12",
+   "due": "2027-02-15"
+  },
+  "E11-S07-T06": {
+   "sprint": 6,
+   "owner": "QA1",
+   "due_offset": 3,
+   "start": "2027-02-16",
+   "due": "2027-02-16"
   },
   "E11-S08-T04": {
    "sprint": 2,
    "owner": "BrSE1",
-   "due_offset": 1,
+   "due_offset": 2,
    "start": "2026-12-15",
-   "due": "2026-12-15"
+   "due": "2026-12-16"
   },
   "E11-S08-T05": {
-   "sprint": 5,
-   "owner": "BE2",
-   "due_offset": 9,
-   "start": "2027-02-04",
-   "due": "2027-02-05"
+   "sprint": 6,
+   "owner": "BE1",
+   "due_offset": 6,
+   "start": "2027-02-18",
+   "due": "2027-02-19"
   },
   "E11-S08-T06": {
-   "sprint": 5,
+   "sprint": 6,
    "owner": "QA1",
-   "due_offset": 9,
-   "start": "2027-02-04",
-   "due": "2027-02-05"
+   "due_offset": 6,
+   "start": "2027-02-18",
+   "due": "2027-02-19"
   },
   "E11-S11-T01": {
    "sprint": 6,
-   "owner": "QA1",
+   "owner": "FE1",
    "due_offset": 0,
-   "start": "2027-02-08",
-   "due": "2027-02-08"
+   "start": "2027-02-11",
+   "due": "2027-02-11"
   },
   "E11-S11-T02": {
    "sprint": 6,
-   "owner": "QA1",
+   "owner": "FE2",
    "due_offset": 2,
-   "start": "2027-02-09",
-   "due": "2027-02-10"
+   "start": "2027-02-12",
+   "due": "2027-02-15"
   },
   "E10-S01-T02": {
    "sprint": 5,
    "owner": "FE1",
-   "due_offset": 3,
-   "start": "2027-01-28",
-   "due": "2027-01-28"
+   "due_offset": 2,
+   "start": "2027-01-27",
+   "due": "2027-01-27"
   },
   "E10-S01-T03": {
    "sprint": 5,
    "owner": "FE2",
    "due_offset": 3,
-   "start": "2027-01-28",
+   "start": "2027-01-27",
    "due": "2027-01-28"
   },
   "E10-S01-T04": {
-   "sprint": 6,
-   "owner": "QA1",
-   "due_offset": 3,
-   "start": "2027-02-10",
-   "due": "2027-02-11"
-  },
-  "E10-S02-T01": {
    "sprint": 5,
-   "owner": "BE1",
+   "owner": "QA1",
    "due_offset": 7,
-   "start": "2027-02-02",
+   "start": "2027-02-03",
    "due": "2027-02-03"
   },
+  "E10-S02-T01": {
+   "sprint": 6,
+   "owner": "BE2",
+   "due_offset": 5,
+   "start": "2027-02-17",
+   "due": "2027-02-18"
+  },
   "E10-S02-T02": {
-   "sprint": 5,
-   "owner": "FE2",
-   "due_offset": 8,
-   "start": "2027-02-04",
-   "due": "2027-02-04"
+   "sprint": 6,
+   "owner": "FE1",
+   "due_offset": 6,
+   "start": "2027-02-19",
+   "due": "2027-02-19"
   },
   "E10-S02-T03": {
    "sprint": 6,
-   "owner": "QA1",
-   "due_offset": 3,
-   "start": "2027-02-11",
-   "due": "2027-02-11"
+   "owner": "FE2",
+   "due_offset": 6,
+   "start": "2027-02-19",
+   "due": "2027-02-19"
   },
   "E11-S02-T02": {
-   "sprint": 4,
-   "owner": "BE2",
-   "due_offset": 9,
-   "start": "2027-01-22",
-   "due": "2027-01-22"
+   "sprint": 5,
+   "owner": "BE1",
+   "due_offset": 7,
+   "start": "2027-02-03",
+   "due": "2027-02-03"
   },
   "E11-S03-T03": {
-   "sprint": 4,
-   "owner": "BE1",
-   "due_offset": 9,
-   "start": "2027-01-22",
-   "due": "2027-01-22"
+   "sprint": 5,
+   "owner": "BE2",
+   "due_offset": 7,
+   "start": "2027-02-03",
+   "due": "2027-02-03"
   },
   "E11-S04-T01": {
-   "sprint": 5,
-   "owner": "FE1",
-   "due_offset": 6,
-   "start": "2027-02-02",
-   "due": "2027-02-02"
-  },
-  "E11-S04-T02": {
-   "sprint": 5,
-   "owner": "FE1",
-   "due_offset": 7,
-   "start": "2027-02-03",
-   "due": "2027-02-03"
-  },
-  "E11-S04-T03": {
-   "sprint": 5,
-   "owner": "FE1",
-   "due_offset": 8,
-   "start": "2027-02-04",
-   "due": "2027-02-04"
-  },
-  "E11-S04-T04": {
-   "sprint": 6,
-   "owner": "QA1",
-   "due_offset": 4,
-   "start": "2027-02-12",
-   "due": "2027-02-12"
-  },
-  "E11-S07-T05": {
-   "sprint": 5,
-   "owner": "BE1",
-   "due_offset": 7,
-   "start": "2027-02-03",
-   "due": "2027-02-03"
-  },
-  "E11-S09-T01": {
-   "sprint": 5,
-   "owner": "FE1",
-   "due_offset": 8,
-   "start": "2027-02-04",
-   "due": "2027-02-04"
-  },
-  "E11-S09-T02": {
-   "sprint": 5,
-   "owner": "FE2",
-   "due_offset": 9,
-   "start": "2027-02-05",
-   "due": "2027-02-05"
-  },
-  "E11-S09-T03": {
-   "sprint": 6,
-   "owner": "QA1",
-   "due_offset": 5,
-   "start": "2027-02-12",
-   "due": "2027-02-15"
-  },
-  "E11-S10-T01": {
-   "sprint": 5,
-   "owner": "FE1",
-   "due_offset": 9,
-   "start": "2027-02-05",
-   "due": "2027-02-05"
-  },
-  "E11-S10-T02": {
-   "sprint": 6,
+   "sprint": 7,
    "owner": "FE1",
    "due_offset": 0,
-   "start": "2027-02-08",
-   "due": "2027-02-08"
+   "start": "2027-02-22",
+   "due": "2027-02-22"
+  },
+  "E11-S04-T02": {
+   "sprint": 7,
+   "owner": "FE2",
+   "due_offset": 1,
+   "start": "2027-02-23",
+   "due": "2027-02-23"
+  },
+  "E11-S04-T03": {
+   "sprint": 7,
+   "owner": "FE1",
+   "due_offset": 1,
+   "start": "2027-02-23",
+   "due": "2027-02-23"
+  },
+  "E11-S04-T04": {
+   "sprint": 7,
+   "owner": "QA1",
+   "due_offset": 2,
+   "start": "2027-02-24",
+   "due": "2027-02-24"
+  },
+  "E11-S07-T05": {
+   "sprint": 6,
+   "owner": "BE2",
+   "due_offset": 5,
+   "start": "2027-02-18",
+   "due": "2027-02-18"
+  },
+  "E11-S09-T01": {
+   "sprint": 7,
+   "owner": "FE1",
+   "due_offset": 1,
+   "start": "2027-02-23",
+   "due": "2027-02-23"
+  },
+  "E11-S09-T02": {
+   "sprint": 7,
+   "owner": "FE2",
+   "due_offset": 2,
+   "start": "2027-02-24",
+   "due": "2027-02-24"
+  },
+  "E11-S09-T03": {
+   "sprint": 7,
+   "owner": "QA1",
+   "due_offset": 3,
+   "start": "2027-02-25",
+   "due": "2027-02-25"
+  },
+  "E11-S10-T01": {
+   "sprint": 7,
+   "owner": "FE1",
+   "due_offset": 2,
+   "start": "2027-02-24",
+   "due": "2027-02-24"
+  },
+  "E11-S10-T02": {
+   "sprint": 7,
+   "owner": "FE2",
+   "due_offset": 3,
+   "start": "2027-02-25",
+   "due": "2027-02-25"
   },
   "E11-S10-T03": {
-   "sprint": 6,
+   "sprint": 7,
    "owner": "QA1",
-   "due_offset": 5,
-   "start": "2027-02-15",
-   "due": "2027-02-15"
+   "due_offset": 4,
+   "start": "2027-02-25",
+   "due": "2027-02-26"
   },
   "E11-S11-T03": {
    "sprint": 2,
    "owner": "BrSE1",
-   "due_offset": 2,
-   "start": "2026-12-16",
-   "due": "2026-12-16"
+   "due_offset": 3,
+   "start": "2026-12-17",
+   "due": "2026-12-17"
   },
   "E13-S01-T01": {
    "sprint": 1,
@@ -1267,9 +1294,9 @@
   "E13-S02-T01": {
    "sprint": 5,
    "owner": "INF1",
-   "due_offset": 2,
-   "start": "2027-01-25",
-   "due": "2027-01-27"
+   "due_offset": 7,
+   "start": "2027-02-01",
+   "due": "2027-02-03"
   },
   "E13-S02-T02": {
    "sprint": 1,
@@ -1279,32 +1306,32 @@
    "due": "2026-12-04"
   },
   "E13-S03-T01": {
-   "sprint": 6,
+   "sprint": 7,
    "owner": "QA1",
-   "due_offset": 8,
-   "start": "2027-02-16",
-   "due": "2027-02-18"
+   "due_offset": 6,
+   "start": "2027-02-26",
+   "due": "2027-03-02"
   },
   "E13-S01-T02": {
    "sprint": 2,
    "owner": "BrSE1",
-   "due_offset": 3,
-   "start": "2026-12-16",
-   "due": "2026-12-17"
+   "due_offset": 4,
+   "start": "2026-12-17",
+   "due": "2026-12-18"
   },
   "E13-S03-T02": {
-   "sprint": 7,
-   "owner": "QA1",
-   "due_offset": 1,
-   "start": "2027-02-22",
-   "due": "2027-02-23"
+   "sprint": 5,
+   "owner": "FE1",
+   "due_offset": 4,
+   "start": "2027-01-28",
+   "due": "2027-01-29"
   },
   "E13-S03-T03": {
-   "sprint": 6,
+   "sprint": 7,
    "owner": "BrSE1",
-   "due_offset": 0,
-   "start": "2027-02-08",
-   "due": "2027-02-08"
+   "due_offset": 3,
+   "start": "2027-02-25",
+   "due": "2027-02-25"
   }
  }
 }

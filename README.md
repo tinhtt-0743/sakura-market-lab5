@@ -11,7 +11,7 @@
 - **Backlog:**
   - 13 epic, 55 story, 180 task lá, tổng 248 issue.
   - 486 SWP (đã review), 972 giờ.
-  - 4 milestone (R1–R4), 7 sprint 2 tuần, từ 30/11/2026 đến 05/03/2027.
+  - 4 milestone (R1–R4), 7 sprint 2 tuần, từ 30/11/2026 đến 05/03/2027. Đã trừ ngày nghỉ của team (1/1, Tết 04–10/02 giả định). Mốc sau khi xếp lại: R1 19/01, R2 27/01, R3 26/02, R4 02/03/2027.
 - **Hạng mục ràng buộc đặc thù:** 完納奨励金 là epic riêng [#174](https://github.com/tinhtt-0743/sakura-market-lab5/issues/174), gồm 11 story và 45 task. Mọi task mang label `constraint:完納奨励金`.
 - **Sprint giả lập đã chạy:** **Sprint 1** (30/11–11/12/2026). Đã đóng 44/63 SWP, chi tiết ở [progress-report.md](progress-report.md).
 - **Quy tắc GitHub:** theo Sun* GitHub Project Guideline v1.2 ([wiki nội bộ](https://wiki.sun-asterisk.com/bin/view/Processes/GitHub%20Project%20Management/GitHub%20Project%20Guideline/), cần đăng nhập Sun*; các quy tắc đã dùng tóm tắt ngay dưới):
