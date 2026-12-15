@@ -1,0 +1,17 @@
+# Review vòng 2 (15/12/2026): chấm mù 12 mẫu theo vai senior PL.
+# Mẫu: 6 ngẫu nhiên từ 65 mẫu skill + 6 ngẫu nhiên từ task skill không chọn (seed 20261215).
+# Người chấm: AI (phiên chính, vai senior PL) chấm mù trước khi xem điểm AI, sau đó đọc spec để giải quyết chỗ lệch.
+# Chỗ phụ thuộc cách làm của team thì hỏi học viên (decided_by: human).
+# blind = điểm PL chấm mù; ai = điểm trong backlog-scored.json; final = điểm chốt.
+E08-S02-T02: {sample: skill, blind: S2C4=5, ai: S3C3=5, final: 5, decided_by: pl, note: "Khác ô nhưng cùng 5 SWP. Đã tách task ở vòng 1"}
+E11-S05-T01: {sample: skill, blind: S1C4=3, ai: S1C4=3, final: 3, decided_by: pl, note: "Khớp. 1 hàm SQL, chọn version theo ngày đầu tháng"}
+E11-S03-T04: {sample: skill, blind: S2C3=3, ai: S2C4=5, final: 5, decided_by: human, note: "Học viên chọn: test duyệt đồng thời phải có script tự chạy song song, không chỉ hướng dẫn test tay. Thêm vào điều kiện xong"}
+E08-S02-T03: {sample: random, blind: S2C4=5, ai: S2C3=3, final: 3, decided_by: pl, note: "Đọc COR_REVIEW_DETAIL 4.6: chỉ INSERT 2 dòng + 1 kiểm tra, không đổi tiền/lô (QA-005-c). Điểm mù của PL quá cao"}
+E04-S04-T04: {sample: skill, blind: S2C2=2, ai: S2C3=3, final: 3, decided_by: pl, note: "Điều kiện xong đòi phủ mọi ô bảng chuyển trạng thái × loại người tham gia → C3 hợp lý"}
+E10-S01-T01: {sample: random, blind: S2C3=3, ai: S2C2=2, final: 2, decided_by: pl, note: "PAY_RECORD_DETAIL: chỉ validate đầu vào (số tiền, người trả, ngày), không tính số dư → C2"}
+E11-S07-T03: {sample: skill, blind: S3C3=5, ai: S3C3=5, final: 5, decided_by: pl, note: "Khớp"}
+E01-S06-T01: {sample: random, blind: S2C2=2, ai: S2C2=2, final: 2, decided_by: pl, note: "Khớp"}
+E02-S04-T01: {sample: random, blind: S3C2=3, ai: S2C2=2, final: 2, decided_by: pl, note: "Theo ma trận là 1 RPC/API → S2. PL thấy 4h chặt (RPC + history + route + test mọi dòng lỗi). Giữ 2, theo dõi giờ thực tế ở Sprint 3"}
+E11-S04-T02: {sample: skill, blind: S2C3=3, ai: S2C3=3, final: 3, decided_by: pl, note: "Khớp"}
+E06-S06-T01: {sample: random, blind: S2C2=2, ai: S2C2=2, final: 2, decided_by: pl, note: "Khớp. Chống CSV injection nằm ở tiện ích chung E01-S05-T03"}
+E06-S02-T02: {sample: random, blind: S2C2=2, ai: S2C3=3, final: 3, decided_by: pl, note: "Luồng cảnh báo → xác nhận → gửi lại, phải xử lý gửi trùng và dữ liệu hạn mức cũ → C3 chấp nhận được"}

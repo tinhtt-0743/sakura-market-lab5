@@ -101,6 +101,35 @@ Lý do giữ nguyên phần lớn mẫu:
 | [#246](https://github.com/tinhtt-0743/sakura-market-lab5/issues/246) [Test Design] 業務通しシナリオ（1 日・1 か月）のテスト設計 | R1, R4 | S4×C3=8 | giữ | Giữ 8 (=16h, trần cho phép): việc liền mạch, tách ra thì 2 nửa phải test lại cùng nhau. |
 | [#247](https://github.com/tinhtt-0743/sakura-market-lab5/issues/247) [Test Design] 性能テスト設計（一覧・CSV・与信判定） | R4 | S3×C3=5 | giữ | Giữ: test design/FE này có nhiều tổ hợp rule thật (đã đọc spec), không phải chấm nhầm. |
 
+### Review vòng 2: chấm mù 12 mẫu (vai senior PL)
+
+Mục đích: kiểm xem điểm AI có đứng vững khi một người chấm **không xem trước** điểm AI, và bù chỗ yếu của vòng 1 (mẫu chỉ theo luật, lệch về 完納奨励金).
+
+- **Chọn mẫu:** 6 task ngẫu nhiên trong 65 mẫu của skill, cộng 6 task ngẫu nhiên trong số skill **không** chọn (seed 20261215).
+- **Người chấm:** AI (phiên chính) đóng vai senior PL, chấm mù chỉ từ tiêu đề, điều kiện xong và spec tham chiếu. Chỗ lệch thì đọc spec chi tiết để quyết. Chỗ phụ thuộc cách làm của team thì hỏi học viên.
+- **Dữ liệu:** `backlog/pl-review.yaml`.
+
+| Issue | PL chấm mù | AI | Chốt | Ai quyết | Lý do |
+|---|---|---|---|---|---|
+| [#137](https://github.com/tinhtt-0743/sakura-market-lab5/issues/137) | S2×C4=5 | S3×C3=5 | 5 | PL | Khác ô nhưng cùng điểm |
+| [#194](https://github.com/tinhtt-0743/sakura-market-lab5/issues/194) | S1×C4=3 | S1×C4=3 | 3 | PL | Khớp |
+| [#187](https://github.com/tinhtt-0743/sakura-market-lab5/issues/187) | S2×C3=3 | S2×C4=5 | **5** | **Học viên** | Test duyệt đồng thời phải có **script tự chạy song song**, không chỉ hướng dẫn test tay. Đã thêm vào điều kiện xong của issue |
+| [#139](https://github.com/tinhtt-0743/sakura-market-lab5/issues/139) | S2×C4=5 | S2×C3=3 | 3 | PL | COR_REVIEW_DETAIL 4.6 chỉ INSERT 2 dòng, không đổi tiền/lô. PL chấm mù quá cao |
+| [#73](https://github.com/tinhtt-0743/sakura-market-lab5/issues/73) | S2×C2=2 | S2×C3=3 | 3 | PL | Phải phủ mọi ô bảng chuyển trạng thái × loại → C3 |
+| [#166](https://github.com/tinhtt-0743/sakura-market-lab5/issues/166) | S2×C3=3 | S2×C2=2 | 2 | PL | PAY_RECORD_DETAIL chỉ validate đầu vào, không tính số dư |
+| [#208](https://github.com/tinhtt-0743/sakura-market-lab5/issues/208) | S3×C3=5 | S3×C3=5 | 5 | PL | Khớp |
+| [#29](https://github.com/tinhtt-0743/sakura-market-lab5/issues/29) | S2×C2=2 | S2×C2=2 | 2 | PL | Khớp |
+| [#52](https://github.com/tinhtt-0743/sakura-market-lab5/issues/52) | S3×C2=3 | S2×C2=2 | 2 | PL | Theo ma trận là 1 API → S2. 4h hơi chặt, **theo dõi giờ thực tế ở Sprint 3** |
+| [#190](https://github.com/tinhtt-0743/sakura-market-lab5/issues/190) | S2×C3=3 | S2×C3=3 | 3 | PL | Khớp |
+| [#118](https://github.com/tinhtt-0743/sakura-market-lab5/issues/118) | S2×C2=2 | S2×C2=2 | 2 | PL | Khớp |
+| [#103](https://github.com/tinhtt-0743/sakura-market-lab5/issues/103) | S2×C2=2 | S2×C3=3 | 3 | PL | Phải xử lý gửi trùng và hạn mức cũ khi xác nhận → C3 |
+
+**Kết quả:**
+- Chấm mù khớp điểm AI ở **6/12** mẫu. Sau khi đọc spec chi tiết, **12/12 giữ điểm AI**: 5 chỗ PL giữ điểm AI (4 vì chấm mù thiếu thông tin, 1 vì theo đúng ma trận), 1 chỗ học viên chọn mức cao hơn, đúng bằng điểm AI.
+- Lệch ở cả hai chiều (PL cao hơn 3 lần, thấp hơn 3 lần), không có xu hướng AI chấm thấp hay cao một chiều.
+- **Bài học:** điểm AI đáng tin khi có điều kiện xong rõ. Chấm chỉ từ tiêu đề dễ sai ±1 bậc. Vì vậy mọi issue đều ghi điều kiện xong và spec tham chiếu.
+- Tổng không đổi: 486 SWP / 972h.
+
 ## 2. Cách quy ra giờ
 
 **Cách chọn:** quy ước đổi SWP ra giờ, áp cố định cho mọi task: **1 SWP = 2 giờ**. Cụ thể 1→2h, 2→4h, 3→6h, 5→10h, 8→16h.

@@ -45,7 +45,7 @@
 | `AI-report.md` | Cách dùng AI, review output, điểm đặc biệt |
 | `reports/` | Báo cáo HTML của skill chấm SWP, burndown SVG và bảng số |
 | `skills/swp-scoring/` | Skill tự viết: ma trận Scope × Complexity → SWP, chọn mẫu review, xuất HTML |
-| `backlog/` | `backlog.yaml` (break từ spec), `gaps.yaml`, `review.yaml` (kết quả review SWP), `backlog-scored.json`, `sprint-plan.json`, `sprint1-simulation.yaml`, `github-state.json` (map key → số issue) |
+| `backlog/` | `backlog.yaml` (break từ spec), `gaps.yaml`, `review.yaml` (kết quả review SWP vòng 1), `pl-review.yaml` (chấm mù vòng 2), `backlog-scored.json`, `sprint-plan.json`, `sprint1-simulation.yaml`, `github-state.json` (map key → số issue) |
 | `scripts/` | Script đẩy issue/sub-issue, tạo Project + field, xếp sprint, vẽ burndown, render tài liệu |
 | `docs-src/` | Bản nguồn của 6 file MD (chứa `{{KEY}}`, script render thay bằng link issue) |
 

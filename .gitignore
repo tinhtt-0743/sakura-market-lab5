@@ -1,3 +1,4 @@
 backlog/push-*.log
 __pycache__/
 .DS_Store
+plans/

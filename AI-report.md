@@ -42,7 +42,8 @@ Các gate review:
 - Cổng 2 (AI review chéo): phiên AI chính (khác agent break task) review 65/65 mẫu, sửa 4. **Đây vẫn là AI, không phải người.** Lý do "Giữ" của 61 mẫu còn lại phần lớn viết theo luật chọn mẫu (38 mẫu chung 1 câu), nên chưa đủ làm bằng chứng review từng issue.
 - Cổng 3 (AI review độc lập, sau khi đã push): 1 agent reviewer không biết cách làm, đọc repo và Project với vai PL. Tìm ra: tổng cột LAB-1 lệch 15 MD, số story In Progress ghi 11 (thực tế 12), % vượt theo role chỉ do 1 task, milestone GitHub chưa có ngày, kế hoạch chưa có lịch nghỉ và buffer. Đã sửa hết. Agent này cũng có 1 chỗ sai: tính nghỉ Tết Tây của Nhật cho team làm theo lịch Việt Nam. Phiên chính kiểm lại và đổi thành rủi ro Tết Nguyên đán (R-7).
 - Cổng người (học viên): chọn guideline, cho phép tạo repo/Project public, tự cấp quyền `project` cho `gh`, đọc kết quả review và quyết định sửa gì, duyệt bản cuối trước khi nộp.
-- **Còn thiếu:** chưa có người chấm lại SWP. Bước nên làm: 1 dev thật chấm mù 10–15 mẫu (có mẫu chọn ngẫu nhiên, không chỉ theo luật), ghi vào `backlog/review.yaml` cột `reviewer: human`.
+- Cổng 4 (chấm mù 12 mẫu, vai senior PL): phiếu chấm đầu tiên (chỉ có tiếng Nhật kỹ thuật và ma trận) quá khó đọc với học viên, nên học viên yêu cầu AI đóng vai senior PL chấm, chỉ hỏi người những điểm không tự chốt được. AI chấm mù khớp 6/12. Đọc spec giải quyết thêm 5. 1 điểm hỏi học viên bằng câu nghiệp vụ dễ hiểu (test duyệt đồng thời: test tay hay script), học viên chọn script, task giữ 5 SWP và điều kiện xong được bổ sung. Chi tiết ở `estimate.md` §1 và `backlog/pl-review.yaml`.
+- **Còn thiếu:** vẫn chưa có dev thật chấm mù. Cổng 4 là AI chấm, người chỉ quyết 1 điểm. Bài học: hỏi người bằng câu nghiệp vụ (chọn A hay B, ảnh hưởng gì) hiệu quả hơn đưa phiếu chấm điểm kỹ thuật.
 
 ## 3. Điểm đặc biệt trong cách dùng AI — P2-07 / P2-13
 
@@ -53,7 +54,7 @@ Các gate review:
 
 **Chưa tốt, cần cải thiện khi làm thật:**
 - Sprint 1 là **giả lập do AI dựng kịch bản**. Dự án thật phải lấy Status/Spent time từ Project qua API, không lấy từ YAML.
-- Review SWP vẫn là AI (xem cổng 2). Mẫu chọn theo luật nên lệch về 完納奨励金; cần thêm mẫu ngẫu nhiên.
+- Review SWP vẫn chủ yếu là AI (cổng 2 và 4). Vòng 2 đã thêm 6 mẫu ngẫu nhiên ngoài luật.
 - Bản đầu của kế hoạch không có lịch nghỉ và buffer milestone. AI xếp lịch "đúng toán" nhưng thiếu kiến thức vận hành (Tết, ngày nghỉ của khách); phải do PL bổ sung.
 - Đẩy 248 issue qua REST mất khoảng 30 phút vì rate limit. Khi làm thật nên tạo theo lô và dùng GraphQL `createIssue` gộp nhiều mutation trong 1 request.
 - Token: subagent break task tốn khoảng 280k token. Lần sau tách theo epic, chạy song song 3–4 agent với context hẹp hơn.
