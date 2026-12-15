@@ -24,7 +24,7 @@ Không nộp lại bộ spec. Các chỗ sửa dưới đây là quyết định
 | A-4: Team giả định 7 người: BE×2, FE×2, QA×1, INF×0.5, BrSE×0.5. Mỗi người làm 6h hiệu quả/ngày, sprint 2 tuần | RFP không nêu quy mô team | Toàn bộ `sprint-plan.json`. Field 「想定担当」 trên Project |
 | A-5: Dùng 1 repo chung cho quản lý, BE và FE. Guideline gợi ý tách repo Management/BE/FE, ở đây phân biệt bằng label `team:*` | Đề LAB-5 yêu cầu nộp 1 repo | Không ảnh hưởng estimate |
 | A-6: Dùng lại prototype LAB-2 (Next.js + Supabase): `api-route-helpers.ts`, form login, harness test DB | LAB-4 không nói rõ code prototype có được dùng lại không | Route Handler và filter chấm SWP 1 (2h). Xem `estimate.md` §2 luật R5 |
-| A-7: Team làm theo lịch nghỉ Việt Nam. Tết 2027 nghỉ 04–10/02 (5 ngày làm việc). Khi QA1 hết chỗ, FE viết Test Design, QA1 review | Lịch nghỉ chính thức năm 2027 chưa công bố. Chỉ có 1 QA | `sprint-plan.json`, mốc R1–R4. 7 task Test Design của R3 do FE làm. Lịch Tết khác giả định thì xếp lại |
+| A-7: Team làm theo lịch nghỉ Việt Nam. Tết 2027 nghỉ 04–10/02 (5 ngày làm việc). Khi QA1 hết chỗ, FE viết Test Design, QA1 review | Lịch nghỉ chính thức năm 2027 chưa công bố. Chỉ có 1 QA | `sprint-plan.json`, mốc R1–R4. 7 task Test Design (3 của R3) do FE làm. Lịch Tết khác giả định thì xếp lại |
 
 Các giả định trên chỉ lấp chỗ spec hoặc RFP để ngỏ. Không giả định nào ghi đè quy tắc RFP đã nêu rõ (02:00, 4 lần/năm, maker≠checker…).
 

@@ -10,6 +10,8 @@
 | Story (sub-issue của Epic) | `[Story]` · `type:story` | 1 màn hình kèm logic và DB, hoặc 1 API/luồng nghiệp vụ. Body có **受入条件** | Status theo workflow Story (New → Issued Dev Task → In Progress → QA Testing → … → Closed) |
 | Task (sub-issue của Story) | `[Dev Task]` + `team:backend` / `team:frontend` / `team:infrastructure` · `[Test Design]` · `[Investigation]` · `[Documentation]` | Đơn vị giao việc cho 1 người | Status theo workflow Dev Task (New → Investigated & Estimated → In Progress → In Review → Closed) |
 
+`team:*` chỉ gắn cho `[Dev Task]` (guideline định nghĩa team cho Dev Task). Test Design, Investigation, Documentation phân biệt bằng tracker label; người làm xem ở field 「想定担当」.
+
 **Độ hạt: chia tới đâu thì dừng.**
 - Task lá phải do **1 người** làm trong **2–16 giờ** (SWP 1–8), và có **1 điều kiện xong kiểm được**.
 - Gặp 1 trong các dấu hiệu sau thì phải tách:

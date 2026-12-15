@@ -120,9 +120,9 @@ Lý do giữ nguyên phần lớn mẫu:
 - Investigation tính giờ **làm việc** (đọc spec, soạn câu hỏi, cập nhật issue), không tính thời gian chờ khách trả lời.
 - **Hiệu chỉnh sau Sprint 1:**
   - 18 task đã đóng ước 88h, thực tế 96h, vượt 9% (+8h).
-  - Riêng task backfill [#10](https://github.com/tinhtt-0743/sakura-market-lab5/issues/10) đã +6h (16h → 22h, bị chặn chờ khách). Bỏ task này ra thì chỉ còn +2%.
+  - Riêng task backfill [#10](https://github.com/tinhtt-0743/sakura-market-lab5/issues/10) đã +6h (16h → 22h, bị chặn chờ khách). Bỏ task này ra thì chỉ còn khoảng +3% (72h → 74h).
   - Không kết luận theo role: mỗi role chỉ có 2–6 task đóng, chênh vài giờ đã ra ±20–30%.
-  - Chưa đổi hệ số. Nếu Sprint 2 (khoảng 40 task) vẫn vượt trên 10% thì xem lại hệ số, ghi ở `progress-report.md` R-5.
+  - Chưa đổi hệ số. Nếu Sprint 2 (29 task) vẫn vượt trên 10% thì xem lại hệ số, ghi ở `progress-report.md` R-5.
 
 **Năng lực so với tải (giờ, theo `sprint-plan.json` sau khi xếp lại 11/12).** Năng lực: BE/FE/QA 60h/người/sprint, INF và BrSE 30h (A-4), nhân theo số ngày làm việc. Team làm theo lịch Việt Nam: S3 nghỉ 1/1, Tết 2027 (mùng 1 = 06/02, giả định nghỉ 04–10/02) làm S5 còn 8 ngày, S6 còn 7 ngày.
 
@@ -142,9 +142,9 @@ Lý do giữ nguyên phần lớn mẫu:
 
 Cách đọc của PL:
 - **BE là đường găng**: BE1 đầy ở S2–S3 vì chuỗi migration DB phải làm nối tiếp. Muốn rút lịch thì phải gỡ BE, không phải thêm FE.
-- **QA 1 người là nút thắt thứ hai**: lần xếp đầu, QA1 ở S6 cần 52h trong khi chỉ còn 42h. Sau khi xếp lại, 7 task Test Design của R3 giao cho FE (QA1 review) (A-7).
+- **QA 1 người là nút thắt thứ hai**: lần xếp đầu, QA1 ở S6 cần 52h trong khi chỉ còn 42h. Sau khi xếp lại, 7 task Test Design ở các sprint QA1 đã kín (R1 1, R2 2, R3 3, R4 1) giao cho FE, QA1 review (A-7).
 - **FE dư nhiều**, vì màn hình dùng lại prototype LAB-2. Phần dư dùng cho: hỗ trợ BE ở Route Handler và test RLS (R-2), Test Design (A-7), E2E, sửa bug.
-- **Khoảng 50% năng lực S1–S6 (~1020h/1944h, ~128 MD theo 8h/MD) chưa giao task.** Đây là chỗ cho test execution, sửa bug và review. Backlog chưa có các việc này (`task-breakdown.md` §1). LAB-1 ước phần tương đương (IT/ST, NFR test, hỗ trợ UAT) là 121 MD, nên phần dư này **vừa đủ, không phải thừa người**.
+- **Khoảng 50% năng lực S1–S6 (~1020h/1944h; quy theo 8h/MD như LAB-1 là ~128 MD, theo ngày 6h hiệu quả là ~170 ngày người) chưa giao task.** Đây là chỗ cho test execution, sửa bug và review. Backlog chưa có các việc này (`task-breakdown.md` §1). LAB-1 ước phần tương đương (IT/ST, NFR test, hỗ trợ UAT) là 121 MD, nên phần dư này **vừa đủ, không phải thừa người**.
 - Lịch nghỉ và việc dở dang làm các mốc lùi: R1 14/01 → 19/01, R2 22/01 → 27/01, **R3 15/02 → 26/02**, R4 23/02 → 02/03 (`progress-report.md` §5).
 
 ## 3. Tổng theo epic
