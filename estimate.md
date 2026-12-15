@@ -117,11 +117,31 @@ Lý do giữ nguyên phần lớn mẫu:
 **Áp dụng nhất quán:**
 - Giờ của Story và Epic là **tổng** giờ các task con. Field Estimated time trên Project ghi đúng số đó.
 - Investigation cũng đi qua ma trận, không có ngoại lệ.
+- Investigation tính giờ **làm việc** (đọc spec, soạn câu hỏi, cập nhật issue), không tính thời gian chờ khách trả lời.
 - **Hiệu chỉnh sau Sprint 1:**
-  - 18 task đã đóng ước 88h, thực tế 96h, vượt 9%.
-  - Theo role: BE +18%, FE +30%, INF +21%, QA ±0, BrSE −25%.
-  - Chưa đổi hệ số ngay vì 1 sprint là quá ít mẫu. Phần vượt chủ yếu do 1 task backfill bị chặn vì chờ trả lời khách.
-  - Nếu sau Sprint 2 vẫn vượt trên 10% thì nâng hệ số BE/FE lên 2.2h/SWP. Đã ghi ở `progress-report.md` R-5.
+  - 18 task đã đóng ước 88h, thực tế 96h, vượt 9% (+8h).
+  - Riêng task backfill [#10](https://github.com/tinhtt-0743/sakura-market-lab5/issues/10) đã +6h (16h → 22h, bị chặn chờ khách). Bỏ task này ra thì chỉ còn +2%.
+  - Không kết luận theo role: mỗi role chỉ có 2–6 task đóng, chênh vài giờ đã ra ±20–30%.
+  - Chưa đổi hệ số. Nếu Sprint 2 (khoảng 40 task) vẫn vượt trên 10% thì xem lại hệ số, ghi ở `progress-report.md` R-5.
+
+**Năng lực so với tải (giờ, theo `sprint-plan.json`).** Năng lực mỗi sprint: BE/FE/QA 60h/người, INF và BrSE 30h (A-4), tổng 360h.
+
+| Người | S1 | S2 | S3 | S4 | S5 | S6 | S7 (1 tuần) |
+|---|---|---|---|---|---|---|---|
+| BE1 | 28 | **60** | 50 | 50 | 46 | 0 | 0 |
+| BE2 | 28 | 44 | **60** | 44 | 42 | 0 | 0 |
+| FE1 | 6 | 18 | 30 | 22 | 28 | 6 | 0 |
+| FE2 | 8 | 8 | 18 | 28 | 14 | 0 | 0 |
+| QA1 | 14 | 38 | 34 | **60** | 44 | 52 | 10 |
+| INF1 | 14 | 0 | 0 | 0 | 16 | 0 | 0 |
+| BrSE1 | 28 | 20 | 0 | 0 | 0 | 4 | 0 |
+| **Tổng / 360h** | 126 (35%) | 188 (52%) | 192 (53%) | 204 (57%) | 190 (53%) | 62 | 10 |
+
+Cách đọc của PL:
+- **BE là đường găng**: chạm 60h ở S2 và S3, vì chuỗi migration DB phải làm nối tiếp. Muốn rút lịch thì phải gỡ BE, không phải thêm FE.
+- **FE dư nhiều** (14–50h/120h), vì màn hình dùng lại prototype LAB-2. Phần dư dùng cho: hỗ trợ BE ở Route Handler và test RLS (R-2), viết E2E, sửa bug.
+- **Khoảng 50% năng lực S1–S5 (900h/1800h, ~112 MD theo 8h/MD) chưa giao task.** Đây là chỗ cho test execution, sửa bug và review. Backlog chưa có các việc này (`task-breakdown.md` §1). LAB-1 ước phần tương đương (IT/ST, NFR test, hỗ trợ UAT) là 121 MD, nên phần dư này **vừa đủ, không phải thừa người**.
+- Chưa trừ ngày nghỉ. Team làm theo lịch Việt Nam: S3 mất 1 ngày (1/1). **Tết 2027 (mùng 1 = 06/02) làm S5/S6 mất khoảng 5 ngày**, QA1 ở S6 bị quá tải (52h, năng lực còn khoảng 42h). Đã đưa vào `progress-report.md` R-7.
 
 ## 3. Tổng theo epic
 
@@ -162,9 +182,10 @@ LAB-1 (bản 23/11/2026) ước **theo MD, kiểu truyền thống, tổng 1032 
 | Đối soát, khóa ngày: E-07 → [#55](https://github.com/tinhtt-0743/sakura-market-lab5/issues/55)+[#150](https://github.com/tinhtt-0743/sakura-market-lab5/issues/150) | 61 | 64h → 8.0 | −87% | Báo cáo ngày RPT (FT-038) nằm ở E-07 của LAB-1, LAB-4 chưa thiết kế |
 | **完納奨励金 + thanh toán**: E-08 → [#164](https://github.com/tinhtt-0743/sakura-market-lab5/issues/164)+[#174](https://github.com/tinhtt-0743/sakura-market-lab5/issues/174) | 50 | 308h → **38.5** | −23% | **Gần LAB-1 nhất.** LAB-1 ước 1 cục. LAB-5 tách 45 task và phát hiện thêm dòng chênh lệch, nguyên nhân `trade` (P-7), 2 bộ kỳ vọng C-01 |
 | Audit: E-11 → [#231](https://github.com/tinhtt-0743/sakura-market-lab5/issues/231) | 23 | 18h → 2.3 | −90% | Trigger audit đã nằm trong [#1](https://github.com/tinhtt-0743/sakura-market-lab5/issues/1). LAB-5 chỉ còn 2 màn |
-| Phần xuyên suốt (FE+BE+Infra): → [#1](https://github.com/tinhtt-0743/sakura-market-lab5/issues/1)+[#238](https://github.com/tinhtt-0743/sakura-market-lab5/issues/238) | 197 | 230h → 28.8 | −85% | LAB-1 gồm môi trường, CI, NFR, buffer. LAB-5 chỉ tính task cụ thể có trong §6 migration |
+| Kỹ thuật xuyên suốt (P-02 thiết kế cơ bản, WI-01 migration, WI-02 cutover, WI-05 DR, WI-06 NFR test, WI-07 môi trường, WI-09 tài liệu): → [#1](https://github.com/tinhtt-0743/sakura-market-lab5/issues/1)+[#238](https://github.com/tinhtt-0743/sakura-market-lab5/issues/238) | 196 | 230h → 28.8 | −85% | LAB-5 chỉ tính task cụ thể có trong §6 migration. Thiết kế cơ bản đã làm ở LAB-4. Cutover, DR, NFR test chưa có trong backlog |
 | E-09 thông báo, E-10 báo cáo, E-12 vận hành, E-13 master | 128 | 0 | −100% | Ngoài phạm vi LAB-4 (FT-031/032/037/038/039/041/050/051) |
-| PM, BrSE, Test Execution, UAT (xuyên suốt LAB-1) | 323 | 0 (giờ BrSE chỉ tính Investigation) | — | Backlog LAB-5 chỉ chứa việc giao được. Phần quản lý đi theo overhead của hợp đồng |
+| Yêu cầu, kiểm thử, UAT, vận hành đầu, quản lý (P-01, P-03 IT/ST, WI-03 UAT, WI-04 đào tạo, WI-08 hypercare, WI-10 PM & BrSE) | 339 | 0 (giờ BrSE chỉ tính Investigation) | — | Backlog chỉ chứa việc build. Test execution/UAT đi vào năng lực còn trống (§2), PM/BrSE đi theo overhead hợp đồng |
+| **Tổng** | **1032** | **972h → 121.5** | | Khớp tổng 1032 MD của LAB-1 (497 MD theo epic + 535 MD xuyên suốt) |
 
 **Đánh giá.** So trên cùng phạm vi chức năng, LAB-5 thấp hơn LAB-1 khoảng 3–4 lần. Một phần là đúng, vì LAB-5 bỏ Test Execution, Design, buffer, và dùng lại prototype. Phần còn lại là **tín hiệu 2h/SWP có thể lạc quan**: Sprint 1 đã vượt 9%.
 

@@ -23,6 +23,17 @@
 - Chỗ spec còn mở thì tách thành **Investigation** riêng (câu C-xx), không nhét vào Dev Task.
 - Dừng tách khi task con không còn giao được cho 2 người khác nhau làm song song.
 
+**Ngoài backlog (cố ý, không phải bỏ sót).** Backlog chỉ chứa việc **build**: dev, test design, investigation, tài liệu đặc tả. Các việc sau chưa tách thành issue:
+
+| Việc | Vì sao chưa tách | Khi nào thêm | Tham chiếu effort |
+|---|---|---|---|
+| Test execution (IT/ST), sửa bug | Số ca và số bug phụ thuộc test design đang làm | Mỗi milestone thêm 1 story `[Story] R{n} 結合テスト実施`, task theo bộ TC | LAB-1 P-03 66 MD. Đi vào ~50% năng lực còn trống (`estimate.md` §2) |
+| NFR test (tải, phân quyền), DR | Chưa có mục tiêu p95 (A-1), RTO/RPO cần khách xác nhận | Sprint 4, trước R2 | LAB-1 WI-05/06: 35 MD |
+| UAT, cutover, hypercare | Lịch UAT do khách quyết, chưa có | Khi chốt lịch R4 | LAB-1 WI-02/03/08: 77 MD |
+| PM, BrSE (họp, dịch, báo cáo) | Overhead, không giao theo task | — | LAB-1 WI-10: 143 MD |
+
+Vì vậy **tổng 972h không phải tổng chi phí dự án** và không dùng để báo giá.
+
 **Định nghĩa xong (DoD).**
 
 | Loại | Xong khi |

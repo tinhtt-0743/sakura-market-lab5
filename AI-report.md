@@ -36,11 +36,12 @@ Các gate review:
 | **Báo cáo tiến độ (tô hồng)** | Bản nháp AI viết "6 story đã xong toàn bộ task", thực tế **chỉ 1** ([#2](https://github.com/tinhtt-0743/sakura-market-lab5/issues/2)). "7 câu hỏi khách" thực tế là **6** | Chạy script tính lại status rollup từ dữ liệu, sửa câu chữ. **Bài học:** câu tổng kết của AI nghe hợp lý nhưng không có số đi kèm. Từ đó mọi con số trong báo cáo đều lấy từ script |
 | Estimate | So với LAB-1, LAB-5 thấp hơn 3–4 lần. AI có thể chỉ giải thích "do bỏ test execution" | Ghi rõ đây cũng là **tín hiệu 2h/SWP lạc quan** (Sprint 1 vượt 9%), thành rủi ro R-5 |
 
-**Quality gate (P2-12):**
-- Cổng AI: script tự kiểm pass (0 lỗi SWP 13, 0 phụ thuộc gãy, 30/30 SCR + 22/22 API + 16/16 DETAIL được map).
-- Cổng người: lead review 65/65 mẫu, sửa 4.
-- Chỉ khi qua cả 2 cổng mới đẩy lên Project.
-- Bản cuối do học viên duyệt trước khi nộp.
+**Quality gate (P2-12) — nói rõ ai review:**
+- Cổng 1 (script): tự kiểm pass, gồm 0 lỗi SWP 13, 0 phụ thuộc gãy, 30/30 SCR + 22/22 API + 16/16 DETAIL được map.
+- Cổng 2 (AI review chéo): phiên AI chính (khác agent break task) review 65/65 mẫu, sửa 4. **Đây vẫn là AI, không phải người.** Lý do "Giữ" của 61 mẫu còn lại phần lớn viết theo luật chọn mẫu (38 mẫu chung 1 câu), nên chưa đủ làm bằng chứng review từng issue.
+- Cổng 3 (AI review độc lập, sau khi đã push): 1 agent reviewer không biết cách làm, đọc repo và Project với vai PL. Tìm ra: tổng cột LAB-1 lệch 15 MD, số story In Progress ghi 11 (thực tế 12), % vượt theo role chỉ do 1 task, milestone GitHub chưa có ngày, kế hoạch chưa có lịch nghỉ và buffer. Đã sửa hết. Agent này cũng có 1 chỗ sai: tính nghỉ Tết Tây của Nhật cho team làm theo lịch Việt Nam. Phiên chính kiểm lại và đổi thành rủi ro Tết Nguyên đán (R-7).
+- Cổng người (học viên): chọn guideline, cho phép tạo repo/Project public, tự cấp quyền `project` cho `gh`, đọc kết quả review và quyết định sửa gì, duyệt bản cuối trước khi nộp.
+- **Còn thiếu:** chưa có người chấm lại SWP. Bước nên làm: 1 dev thật chấm mù 10–15 mẫu (có mẫu chọn ngẫu nhiên, không chỉ theo luật), ghi vào `backlog/review.yaml` cột `reviewer: human`.
 
 ## 3. Điểm đặc biệt trong cách dùng AI — P2-07 / P2-13
 
@@ -51,7 +52,8 @@ Các gate review:
 
 **Chưa tốt, cần cải thiện khi làm thật:**
 - Sprint 1 là **giả lập do AI dựng kịch bản**. Dự án thật phải lấy Status/Spent time từ Project qua API, không lấy từ YAML.
-- Lead review SWP vẫn là AI. Cần thêm 1 vòng dev thật chấm mù 10–15 mẫu để hiệu chỉnh ma trận.
+- Review SWP vẫn là AI (xem cổng 2). Mẫu chọn theo luật nên lệch về 完納奨励金; cần thêm mẫu ngẫu nhiên.
+- Bản đầu của kế hoạch không có lịch nghỉ và buffer milestone. AI xếp lịch "đúng toán" nhưng thiếu kiến thức vận hành (Tết, ngày nghỉ của khách); phải do PL bổ sung.
 - Đẩy 248 issue qua REST mất khoảng 30 phút vì rate limit. Khi làm thật nên tạo theo lô và dùng GraphQL `createIssue` gộp nhiều mutation trong 1 request.
 - Token: subagent break task tốn khoảng 280k token. Lần sau tách theo epic, chạy song song 3–4 agent với context hẹp hơn.
 

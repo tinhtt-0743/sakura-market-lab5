@@ -1,7 +1,7 @@
 # 運営支援システム — LAB-5 Backlog & GitHub Project
 
 - **Dự án:** Hệ thống hỗ trợ vận hành chợ thủy sản (khách hàng hư cấu)
-- **Mã học viên:** `[MÃ HỌC VIÊN]`
+- **Mã học viên:** `tinhtt-0743` (GitHub account)
 - **Đề:** Product A — sàn đấu giá thủy sản
 
 ## 1. Tổng quan
@@ -14,11 +14,12 @@
   - 4 milestone (R1–R4), 7 sprint 2 tuần, từ 30/11/2026 đến 05/03/2027.
 - **Hạng mục ràng buộc đặc thù:** 完納奨励金 là epic riêng [#174](https://github.com/tinhtt-0743/sakura-market-lab5/issues/174), gồm 11 story và 45 task. Mọi task mang label `constraint:完納奨励金`.
 - **Sprint giả lập đã chạy:** **Sprint 1** (30/11–11/12/2026). Đã đóng 44/63 SWP, chi tiết ở [progress-report.md](progress-report.md).
-- **Quy tắc GitHub:** theo [Sun* GitHub Project Guideline v1.2](https://wiki.sun-asterisk.com/bin/view/Processes/GitHub%20Project%20Management/GitHub%20Project%20Guideline/):
+- **Quy tắc GitHub:** theo Sun* GitHub Project Guideline v1.2 ([wiki nội bộ](https://wiki.sun-asterisk.com/bin/view/Processes/GitHub%20Project%20Management/GitHub%20Project%20Guideline/), cần đăng nhập Sun*; các quy tắc đã dùng tóm tắt ngay dưới):
   - Label tracker `type:*`, `team:*`.
   - Tiêu đề dạng `[Tracker] Tên`.
   - Status theo workflow Epic, Story và Dev Task.
   - Các field mặc định: Target Version (Iteration), Priority, Estimated time, Spent time, Start/Due Date, Story Point.
+  - Story Point và Estimated time của Story/Epic là **tổng của task con**. Muốn cộng cả cột thì lọc `label:type:devtask,type:testdesign,type:investigation,type:documentation` (chỉ task lá), nếu không sẽ bị cộng 3 lần.
 
 ## 2. Link
 
@@ -40,7 +41,7 @@
 | `PREMISE.md` | Tiền đề: backlog khác LAB-4 ở đâu, giả định bổ sung, hướng đã chốt |
 | `task-breakdown.md` | Nguyên tắc chia task, spec → issue, hạng mục ràng buộc đặc thù, chỗ hở của spec |
 | `estimate.md` | Issue mẫu skill chấm, cách quy giờ, tổng theo epic, so với LAB-1 |
-| `progress-report.md` | Báo cáo tiến độ Sprint 1 (tiếng Nhật, gửi được cho khách) |
+| `progress-report.md` | Báo cáo tiến độ Sprint 1 (tiếng Nhật, viết theo dạng gửi khách; số nội bộ như hệ số giờ/SWP để ở `estimate.md`) |
 | `AI-report.md` | Cách dùng AI, review output, điểm đặc biệt |
 | `reports/` | Báo cáo HTML của skill chấm SWP, burndown SVG và bảng số |
 | `skills/swp-scoring/` | Skill tự viết: ma trận Scope × Complexity → SWP, chọn mẫu review, xuất HTML |
